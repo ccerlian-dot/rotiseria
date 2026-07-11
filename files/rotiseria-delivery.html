@@ -1,0 +1,3051 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delivery – Rotisería</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0f1117;
+    --surface:   #1a1d27;
+    --surface2:  #22263a;
+    --border:    #2e3350;
+    --text:      #e8eaf0;
+    --muted:     #7a80a0;
+    --accent:    #f5a623;
+    --accent2:   #e07b10;
+
+    --zona-a:    #3b82f6;
+    --zona-b:    #22c55e;
+    --zona-c:    #f59e0b;
+    --zona-d:    #ef4444;
+
+    --r: 10px;
+    --r-sm: 6px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  header h1 {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -.3px;
+  }
+  header h1 span { color: var(--accent); }
+  .turno-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    cursor: pointer;
+    user-select: none;
+  }
+  .clock {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+  }
+  .tab {
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color .15s, border-color .15s;
+    user-select: none;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #000;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    margin-left: 5px;
+  }
+
+  /* ── LAYOUT ── */
+  main { padding: 16px; max-width: 900px; margin: 0 auto; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── FORM ── */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .form-card h2 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    color: var(--text);
+    padding: 9px 11px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color .15s;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  select option { background: var(--surface2); }
+  textarea { resize: vertical; min-height: 70px; }
+
+  /* zona selector */
+  .zona-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .zona-btn {
+    padding: 10px 8px;
+    border-radius: var(--r-sm);
+    border: 2px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all .15s;
+    user-select: none;
+  }
+  .zona-btn[data-zona="A"].sel { border-color: var(--zona-a); color: var(--zona-a); background: #1a2a4a; }
+  .zona-btn[data-zona="B"].sel { border-color: var(--zona-b); color: var(--zona-b); background: #162a1e; }
+  .zona-btn[data-zona="C"].sel { border-color: var(--zona-c); color: var(--zona-c); background: #2a2010; }
+  .zona-btn[data-zona="D"].sel { border-color: var(--zona-d); color: var(--zona-d); background: #2a1414; }
+
+  /* menú mediodía */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .menu-item span { flex: 1; }
+  .menu-desc-input {
+    font-size: 12px;
+    padding: 6px 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text);
+    width: 100%;
+  }
+  .menu-desc-input:focus { border-color: var(--accent); outline: none; }
+  .qty-ctrl { display: flex; align-items: center; gap: 6px; }
+  .qty-btn {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: var(--border);
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .1s;
+  }
+  .qty-btn:hover { background: var(--accent); color: #000; }
+  .qty-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 600;
+    min-width: 16px;
+    text-align: center;
+  }
+
+  /* tipo pedido toggle */
+  .tipo-toggle {
+    display: flex;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    overflow: hidden;
+  }
+  .tipo-opt {
+    flex: 1;
+    padding: 9px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .15s;
+    user-select: none;
+  }
+  .tipo-opt.active { background: var(--accent); color: #000; }
+
+  /* horario programado */
+  .horario-box {
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-radius: var(--r-sm);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .horario-box .ico { font-size: 18px; }
+
+  .btn-submit {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: var(--r-sm);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: background .15s;
+    letter-spacing: -.2px;
+  }
+  .btn-submit:hover { background: var(--accent2); }
+
+  /* ── PEDIDOS LIST ── */
+  .zona-section { margin-bottom: 20px; }
+  .zona-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .zona-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .zona-header h3 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+  .zona-count { font-size: 12px; color: var(--muted); margin-left: auto; }
+
+  .pedido-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    position: relative;
+    transition: border-color .15s;
+    overflow: hidden;
+  }
+  .pedido-card:hover { border-color: var(--muted); }
+  .pedido-card.programado { border-left: 3px solid var(--accent); }
+  .pedido-card.en-camino { opacity: .6; }
+
+  .pedido-zona-strip {
+    width: 4px;
+    border-radius: 4px;
+    align-self: stretch;
+    flex-shrink: 0;
+  }
+  .pedido-info { flex: 1; min-width: 0; }
+  .pedido-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+  .pedido-nombre { font-weight: 700; font-size: 15px; }
+  .pedido-tel { font-size: 12px; color: var(--muted); }
+  .pedido-dir { font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+  .pedido-items { font-size: 13px; color: var(--text); margin-bottom: 6px; }
+  .pedido-footer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pedido-hora {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 20px;
+    letter-spacing: .3px;
+  }
+  .tag-programado { background: #2a2010; color: var(--accent); }
+  .tag-inmediato  { background: #162a1e; color: var(--zona-b); }
+  .tag-en-camino  { background: #1a2a4a; color: var(--zona-a); }
+  .tag-entregado  { background: #1a2a1a; color: #6ee7b7; }
+
+  .pedido-acciones { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .btn-sm {
+    padding: 5px 12px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-sm.danger:hover { border-color: var(--zona-d); color: var(--zona-d); }
+
+  /* ── SALIDAS ── */
+  .salida-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .salida-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .salida-num {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--muted);
+  }
+  .salida-hora {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .salida-paradas { list-style: none; margin-bottom: 12px; }
+  .salida-parada {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .salida-parada:last-child { border-bottom: none; }
+  .parada-num {
+    width: 22px; height: 22px;
+    background: var(--accent);
+    color: #000;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .parada-info { flex: 1; }
+  .parada-nombre { font-weight: 600; font-size: 14px; }
+  .parada-dir { font-size: 12px; color: var(--muted); }
+  .parada-items { font-size: 12px; color: var(--text); margin-top: 2px; }
+
+  .btn-salida {
+    width: 100%;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: var(--r-sm);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn-salida:hover { background: var(--accent); color: #000; }
+
+  /* sugerencia salida */
+  .sugerencia-banner {
+    background: linear-gradient(135deg, #1e1a0a, #2a2010);
+    border: 1px solid var(--accent);
+    border-radius: var(--r);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sugerencia-banner .ico { font-size: 22px; flex-shrink: 0; }
+  .sugerencia-banner p { font-size: 13px; line-height: 1.5; }
+  .sugerencia-banner strong { color: var(--accent); }
+  .btn-armar {
+    margin-left: auto;
+    flex-shrink: 0;
+    padding: 8px 14px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: var(--r-sm);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* empty state */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+  }
+  .empty .ico { font-size: 36px; margin-bottom: 10px; }
+  .empty p { font-size: 14px; }
+
+  /* stats bar */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 3px;
+  }
+  .stat-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+
+  /* modal confirm */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.7);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 24px;
+    max-width: 400px;
+    width: 100%;
+  }
+  .modal h3 { font-size: 16px; margin-bottom: 8px; }
+  .modal p { font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+  .modal-btns { display: flex; gap: 8px; }
+  .modal-btns button { flex: 1; padding: 10px; border-radius: var(--r-sm); font-size: 14px; font-weight: 700; cursor: pointer; border: none; }
+  .modal-cancel { background: var(--surface2); color: var(--text); }
+  .modal-confirm { background: var(--accent); color: #000; }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 300;
+    transition: transform .3s ease;
+    white-space: nowrap;
+    box-shadow: 0 4px 20px rgba(0,0,0,.4);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.ok { border-left: 3px solid var(--zona-b); }
+  .toast.warn { border-left: 3px solid var(--accent); }
+
+  .autocomplete-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0; right: 0;
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-top: none;
+    border-radius: 0 0 var(--r-sm) var(--r-sm);
+    z-index: 50;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  .autocomplete-item {
+    padding: 9px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background .1s;
+  }
+  .autocomplete-item:last-child { border-bottom: none; }
+  .autocomplete-item:hover { background: var(--surface); }
+  .autocomplete-nombre { font-size: 14px; font-weight: 600; }
+  .autocomplete-detalle { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  .carrito {
+    margin-top: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    overflow: hidden;
+  }
+  .carrito-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .carrito-item:last-child { border-bottom: none; }
+  .carrito-item-nombre { flex: 1; font-weight: 500; }
+  .carrito-item-precio { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 12px; min-width: 70px; text-align: right; }
+  .carrito-item-remove { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 15px; padding: 0 2px; }
+  .carrito-item-remove:hover { color: var(--zona-d); }
+  .carrito-total {
+    margin-top: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-radius: var(--r-sm);
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .carrito-total span:last-child {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+    font-size: 16px;
+  }
+  .autocomplete-item-precio {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    margin-left: auto;
+    padding-left: 10px;
+    white-space: nowrap;
+  }
+
+  .cfg-cat-btn {
+    display: inline-block;
+    padding: 5px 12px;
+    margin-right: 6px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .15s;
+  }
+  .cfg-cat-btn.active { border-color: var(--accent); color: var(--accent); background: #2a2010; }
+  .cfg-prod-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .cfg-prod-row:last-child { border-bottom: none; }
+  .cfg-prod-info { flex: 1; min-width: 0; }
+  .cfg-prod-nombre { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cfg-prod-cat { font-size: 11px; color: var(--muted); }
+  .cfg-prod-precio { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent); min-width: 70px; text-align: right; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span style="font-size:20px;">🍽️</span>
+    <h1>Rotisería <span>Delivery</span></h1>
+  </div>
+  <div class="turno-badge" onclick="toggleTurno()" id="turnoBadge">☀️ Mediodía</div>
+  <div class="clock" id="clock">--:--</div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('nuevo')" id="tab-nuevo">Nuevo pedido</div>
+  <div class="tab" onclick="showTab('pedidos')" id="tab-pedidos">Pedidos <span class="tab-badge" id="badge-pendientes">0</span></div>
+  <div class="tab" onclick="showTab('salidas')" id="tab-salidas">Salidas <span class="tab-badge" id="badge-salidas">0</span></div>
+  <div class="tab" onclick="showTab('resumen')" id="tab-resumen">📊 Resumen</div>
+  <div class="tab" onclick="showTab('config')" id="tab-config">⚙️ Precios</div>
+</div>
+
+<main>
+
+<!-- ═══════════════ NUEVO PEDIDO ═══════════════ -->
+<div class="panel active" id="panel-nuevo">
+  <div class="form-card">
+    <h2>Cargar pedido</h2>
+    <div class="form-grid">
+
+      <div class="form-group" style="position:relative">
+        <label>Nombre del cliente</label>
+        <input type="text" id="f-nombre" placeholder="Ej: Laura Gómez" autocomplete="off" oninput="buscarCliente(this.value)" onblur="setTimeout(()=>cerrarSugerencias(),150)">
+        <div id="sugerencias-clientes" class="autocomplete-dropdown hidden"></div>
+      </div>
+      <div class="form-group">
+        <label>Teléfono</label>
+        <input type="tel" id="f-tel" placeholder="Ej: 342 555-1234">
+      </div>
+      <div class="form-group full">
+        <label>Modalidad</label>
+        <div class="tipo-toggle">
+          <div class="tipo-opt active" id="modo-entrega" onclick="selModalidad('entrega')">🛵 Delivery</div>
+          <div class="tipo-opt" id="modo-retira" onclick="selModalidad('retira')">🏠 Retira en el local</div>
+        </div>
+      </div>
+      <div class="form-group full" id="dir-row">
+        <label>Dirección</label>
+        <input type="text" id="f-dir" placeholder="Ej: Belgrano 540">
+      </div>
+      <div class="form-group full" id="zona-row">
+        <label>Zona</label>
+        <div class="zona-grid">
+          <div class="zona-btn" data-zona="A" onclick="selZona('A')">🟦 Centro Norte</div>
+          <div class="zona-btn" data-zona="B" onclick="selZona('B')">🟩 Ruta Norte</div>
+          <div class="zona-btn" data-zona="C" onclick="selZona('C')">🟨 Ruta Sur</div>
+          <div class="zona-btn" data-zona="D" onclick="selZona('D')">🟥 Centro Sur</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label>Tipo de entrega</label>
+        <div class="tipo-toggle">
+          <div class="tipo-opt active" id="tipo-inm" onclick="selTipo('inmediato')">⚡ Inmediato</div>
+          <div class="tipo-opt" id="tipo-prog" onclick="selTipo('programado')">🕐 Hora específica</div>
+        </div>
+      </div>
+
+      <div class="form-group full hidden" id="horario-row">
+        <label>Hora de entrega</label>
+        <input type="time" id="f-hora-entrega" oninput="actualizarHorario(this.value)">
+        <div class="horario-box" style="margin-top:8px">
+          <span class="ico">⏱️</span>
+          <span id="horario-texto">Seleccioná la hora arriba</span>
+        </div>
+      </div>
+
+      <!-- PRODUCTOS -->
+      <div class="form-group full hidden" id="productos-mediodia">
+        <label>Menú del día</label>
+        <div class="menu-grid" id="menu-grid"></div>
+      </div>
+      <div class="form-group full" id="combos-form-section">
+        <label>Combos de la semana</label>
+        <div id="combos-form-lista" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+      </div>
+      <div class="form-group full">
+        <label id="label-carta">Pedido (a la carta)</label>
+        <div class="carta-buscador" style="position:relative">
+          <input type="text" id="f-busca-producto" placeholder="Buscar producto... ej: lomito, pizza, empanada" autocomplete="off" oninput="buscarProducto(this.value)" onblur="setTimeout(()=>cerrarProductos(),150)">
+          <div id="dropdown-productos" class="autocomplete-dropdown hidden"></div>
+        </div>
+        <div id="carrito" class="carrito hidden"></div>
+        <div id="carrito-total" class="carrito-total hidden"></div>
+      </div>
+      <div class="form-group full">
+        <label>Pedido libre <span style="font-size:11px;color:var(--muted);font-weight:400">(escribí cualquier cosa fuera de la carta)</span></label>
+        <textarea id="f-libre" rows="2" placeholder="Ej: 1 tarta de puerro, 2 medialunas..." style="resize:vertical"></textarea>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+          <span style="font-size:12px;color:var(--muted);white-space:nowrap">Precio del pedido libre $</span>
+          <input type="number" id="f-libre-precio" placeholder="0" style="flex:1;max-width:140px" oninput="renderCarrito()">
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label>Observaciones (opcional)</label>
+        <input type="text" id="f-obs" placeholder="Ej: sin cebolla, tocar timbre, etc.">
+      </div>
+
+    </div>
+    <button class="btn-submit" onclick="guardarPedido()">Guardar pedido →</button>
+  </div>
+</div>
+
+<!-- ═══════════════ PEDIDOS ═══════════════ -->
+<div class="panel" id="panel-pedidos">
+
+  <div class="stats-bar" style="grid-template-columns:repeat(4,1fr)">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-pendientes">0</div>
+      <div class="stat-label">Pendientes</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-camino">0</div>
+      <div class="stat-label">En camino</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-entregados">0</div>
+      <div class="stat-label">Entregados</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-total">0</div>
+      <div class="stat-label">Total hoy</div>
+    </div>
+  </div>
+
+  <!-- Contador de menús -->
+  <div id="contador-menus" class="form-card hidden" style="margin-bottom:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <h2 style="font-size:13px;margin:0">📊 Menús pedidos este turno</h2>
+    </div>
+    <div id="contador-menus-detalle" style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px"></div>
+  </div>
+
+  <div style="text-align:right;margin-bottom:12px">
+    <button class="btn-sm" style="border-color:var(--zona-d);color:var(--zona-d);font-size:13px;padding:8px 16px" onclick="cerrarTurno()">🔒 Cerrar turno</button>
+  </div>
+
+  <div id="pedidos-lista">
+    <div class="empty"><div class="ico">📋</div><p>Todavía no hay pedidos cargados.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════ SALIDAS ═══════════════ -->
+<div class="panel" id="panel-salidas">
+  <div id="sugerencia-container"></div>
+  <div id="salidas-lista">
+    <div class="empty"><div class="ico">🛵</div><p>Cuando haya pedidos listos, acá aparecen las salidas armadas.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════ CONFIG ═══════════════ -->
+<div class="panel" id="panel-config">
+
+  <div class="form-card">
+    <h2>Menús mediodía</h2>
+    <div id="config-menus"></div>
+  </div>
+
+  <div class="form-card">
+    <h2>Costos de envío</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Envío con menú</label>
+        <input type="number" id="cfg-envio-menu" placeholder="1000">
+      </div>
+      <div class="form-group">
+        <label>Envío sin menú (carta)</label>
+        <input type="number" id="cfg-envio-carta" placeholder="1500">
+      </div>
+    </div>
+    <button class="btn-submit" style="margin-top:12px" onclick="guardarConfig()">Guardar cambios →</button>
+  </div>
+
+  <div class="form-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h2 style="margin:0">Combos de la semana</h2>
+      <button class="btn-sm" style="border-color:var(--accent);color:var(--accent)" onclick="guardarCombos()">Guardar combos →</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Editá nombre, descripción y precio de cada combo. Los que no uses dejálos vacíos.</p>
+    <div id="cfg-combos-lista"></div>
+  </div>
+
+  <div class="form-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h2 style="margin:0">Gestión de la carta</h2>
+      <button class="btn-sm" style="border-color:var(--accent);color:var(--accent)" onclick="cfgNuevoProducto()">+ Nuevo producto</button>
+    </div>
+
+    <!-- Filtro por categoría -->
+    <div style="margin-bottom:10px;overflow-x:auto;white-space:nowrap;padding-bottom:4px">
+      <button class="cfg-cat-btn active" onclick="cfgFiltrarCat('todas',this)">Todas</button>
+      <span id="cfg-cat-btns"></span>
+    </div>
+
+    <!-- Buscador -->
+    <div style="position:relative;margin-bottom:12px">
+      <input type="text" id="cfg-busca" placeholder="Buscar producto..." autocomplete="off" oninput="cfgFiltrar()">
+    </div>
+
+    <!-- Lista de productos -->
+    <div id="cfg-lista-carta" style="max-height:400px;overflow-y:auto"></div>
+  </div>
+
+  <div class="form-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h2 style="margin:0">Repartidores</h2>
+      <button class="btn-sm" style="border-color:var(--accent);color:var(--accent)" onclick="guardarRepartidores()">Guardar →</button>
+    </div>
+    <div id="cfg-repartidores-lista"></div>
+  </div>
+
+  <div class="form-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h2 style="margin:0">Clientes guardados</h2>
+      <div style="display:flex;gap:6px">
+        <button class="btn-sm" style="border-color:var(--zona-b);color:var(--zona-b)" onclick="document.getElementById('importar-clientes').click()">⬆️ Importar</button>
+        <button class="btn-sm" style="border-color:var(--zona-d);color:var(--zona-d)" onclick="cfgExportarClientes()">⬇️ Exportar</button>
+      </div>
+      <input type="file" id="importar-clientes" accept=".json" style="display:none" onchange="cfgImportarClientes(this)">
+    </div>
+    <div style="position:relative;margin-bottom:10px">
+      <input type="text" id="cfg-busca-cliente" placeholder="Buscar cliente..." oninput="cfgRenderClientes()">
+    </div>
+    <div id="cfg-lista-clientes" style="max-height:300px;overflow-y:auto"></div>
+  </div>
+
+</div>
+
+<!-- ═══════════════ RESUMEN ═══════════════ -->
+<div class="panel" id="panel-resumen">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+    <div style="font-size:15px;font-weight:700">Historial de cierres</div>
+    <button class="btn-sm" style="border-color:var(--zona-d);color:var(--zona-d)" onclick="confirmarBorrarHistorial()">🗑️ Borrar todo</button>
+  </div>
+  <div id="resumen-lista">
+    <div class="empty"><div class="ico">📊</div><p>Todavía no hay cierres registrados.</p></div>
+  </div>
+</div>
+
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay hidden" id="modal-overlay">
+  <div class="modal">
+    <h3 id="modal-title">¿Confirmar?</h3>
+    <p id="modal-msg"></p>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="modal-confirm" id="modal-ok">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+// ═══ FIREBASE INIT ═══
+const firebaseConfig = {
+  apiKey: "AIzaSyCrSraPpUUQ0m2FnymDaKyEw7XfrAxQcns",
+  authDomain: "bar-plaza-delivery.firebaseapp.com",
+  projectId: "bar-plaza-delivery",
+  storageBucket: "bar-plaza-delivery.firebasestorage.app",
+  messagingSenderId: "638436715873",
+  appId: "1:638436715873:web:1092d103161abc7f076920"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// ═══ ESTADO ═══
+const ZONAS = {
+  A: { label: 'Centro Norte', color: '#3b82f6' },
+  B: { label: 'Ruta Norte',   color: '#22c55e' },
+  C: { label: 'Ruta Sur',     color: '#f59e0b' },
+  D: { label: 'Centro Sur',   color: '#ef4444' },
+  RETIRO: { label: 'Retira en el local', color: '#a78bfa' },
+};
+const MENUS_DEFAULT = [
+  { nombre: 'Menú 1', precio: 9000 },
+  { nombre: 'Menú 2', precio: 9000 },
+  { nombre: 'Ensalada del día', precio: 8000 },
+  { nombre: 'Sopa casera', precio: 1000 },
+];
+let MENUS_PRECIOS = [...MENUS_DEFAULT];
+const MENUS = MENUS_PRECIOS.map(m => m.nombre);
+
+const CARTA = [
+  // SÁNDWICHES DE MIGA - MIXTOS
+  { cat: 'Sándwiches de miga', nombre: 'Jamón y queso (x8)',       precio: 8000,  variante: 'x8' },
+  { cat: 'Sándwiches de miga', nombre: 'Jamón y queso (x24)',      precio: 22000, variante: 'x24' },
+  { cat: 'Sándwiches de miga', nombre: 'Milán y queso (x8)',       precio: 8000,  variante: 'x8' },
+  { cat: 'Sándwiches de miga', nombre: 'Milán y queso (x24)',      precio: 22000, variante: 'x24' },
+  { cat: 'Sándwiches de miga', nombre: 'Bondiola y queso (x8)',    precio: 10000, variante: 'x8' },
+  { cat: 'Sándwiches de miga', nombre: 'Bondiola y queso (x24)',   precio: 28000, variante: 'x24' },
+  { cat: 'Sándwiches de miga', nombre: 'Jamón crudo y queso (x8)', precio: 13000, variante: 'x8' },
+  { cat: 'Sándwiches de miga', nombre: 'Jamón crudo y queso (x24)',precio: 35000, variante: 'x24' },
+  // TRIPLES
+  { cat: 'Sándwiches de miga', nombre: 'Triple Verdura (x8)',      precio: 9000,  variante: 'x8' },
+  { cat: 'Sándwiches de miga', nombre: 'Triple Verdura (x24)',     precio: 26000, variante: 'x24' },
+  { cat: 'Sándwiches de miga', nombre: 'Triple Pceto (x8)',        precio: 9000,  variante: 'x8' },
+  { cat: 'Sándwiches de miga', nombre: 'Triple Pceto (x24)',       precio: 26000, variante: 'x24' },
+  { cat: 'Sándwiches de miga', nombre: 'Triple Pollo (x8)',        precio: 9000,  variante: 'x8' },
+  { cat: 'Sándwiches de miga', nombre: 'Triple Pollo (x24)',       precio: 26000, variante: 'x24' },
+  { cat: 'Sándwiches de miga', nombre: 'Triple Lengua (x8)',       precio: 9000,  variante: 'x8' },
+  { cat: 'Sándwiches de miga', nombre: 'Triple Lengua (x24)',      precio: 26000, variante: 'x24' },
+  { cat: 'Sándwiches de miga', nombre: 'Triple Rúcula (x8)',       precio: 9000,  variante: 'x8' },
+  { cat: 'Sándwiches de miga', nombre: 'Triple Rúcula (x24)',      precio: 26000, variante: 'x24' },
+  { cat: 'Sándwiches de miga', nombre: 'Triple Surtidos (x24)',    precio: 26000, variante: 'x24' },
+  // SÁNDWICHES CALIENTES
+  { cat: 'Sándwiches calientes', nombre: 'Pancho',                       precio: 5000  },
+  { cat: 'Sándwiches calientes', nombre: 'Pancho gratinado',             precio: 6000  },
+  { cat: 'Sándwiches calientes', nombre: 'Carlitos',                     precio: 9000  },
+  { cat: 'Sándwiches calientes', nombre: 'Carlito especial',             precio: 12500 },
+  { cat: 'Sándwiches calientes', nombre: 'Carlito Alemán',               precio: 12500 },
+  { cat: 'Sándwiches calientes', nombre: 'Pebete de peceto caliente',    precio: 12500 },
+  { cat: 'Sándwiches calientes', nombre: 'Pebete de jamón y queso',      precio: 10000 },
+  { cat: 'Sándwiches calientes', nombre: 'Familiar de jamón y queso',    precio: 9000  },
+  { cat: 'Sándwiches calientes', nombre: 'Familiar de jamón crudo y queso', precio: 13000 },
+  // LOMITOS / MILANESAS / PATY
+  { cat: 'Lomitos / Milanesas', nombre: 'Lomito simple',       precio: 10000 },
+  { cat: 'Lomitos / Milanesas', nombre: 'Lomito gratinado',    precio: 11000 },
+  { cat: 'Lomitos / Milanesas', nombre: 'Lomito especial',     precio: 12000 },
+  { cat: 'Lomitos / Milanesas', nombre: 'Lomito completo',     precio: 12500 },
+  { cat: 'Lomitos / Milanesas', nombre: 'Milanesa simple',     precio: 9500  },
+  { cat: 'Lomitos / Milanesas', nombre: 'Milanesa gratinado',  precio: 11000 },
+  { cat: 'Lomitos / Milanesas', nombre: 'Milanesa especial',   precio: 12000 },
+  { cat: 'Lomitos / Milanesas', nombre: 'Milanesa completo',   precio: 12500 },
+  { cat: 'Lomitos / Milanesas', nombre: 'Patynesa gratinado',  precio: 9000  },
+  { cat: 'Lomitos / Milanesas', nombre: 'Patynesa especial',   precio: 9500  },
+  { cat: 'Lomitos / Milanesas', nombre: 'Patynesa completa',   precio: 10000 },
+  // HAMBURGUESAS
+  { cat: 'Hamburguesas', nombre: 'Hamburguesa simple',    precio: 6500  },
+  { cat: 'Hamburguesas', nombre: 'Hamburguesa fugazza',   precio: 7000  },
+  { cat: 'Hamburguesas', nombre: 'Hamburguesa gratinada', precio: 7000  },
+  { cat: 'Hamburguesas', nombre: 'Hamburguesa especial',  precio: 8500  },
+  { cat: 'Hamburguesas', nombre: 'Hamburguesa completa',  precio: 9000  },
+  { cat: 'Hamburguesas', nombre: 'Hamburguesa cheddar',   precio: 10000 },
+  { cat: 'Hamburguesas', nombre: 'Hamburguesa doble plaza', precio: 11500 },
+  // PIZZAS
+  { cat: 'Pizzas', nombre: 'Pizza Mozzarella (1/2)',          precio: 9000  },
+  { cat: 'Pizzas', nombre: 'Pizza Mozzarella (entera)',        precio: 15500 },
+  { cat: 'Pizzas', nombre: 'Pizza Especial (1/2)',             precio: 10500 },
+  { cat: 'Pizzas', nombre: 'Pizza Especial (entera)',          precio: 19000 },
+  { cat: 'Pizzas', nombre: 'Pizza Provenzal (1/2)',            precio: 10000 },
+  { cat: 'Pizzas', nombre: 'Pizza Provenzal (entera)',         precio: 18500 },
+  { cat: 'Pizzas', nombre: 'Pizza Fugazza (1/2)',              precio: 10000 },
+  { cat: 'Pizzas', nombre: 'Pizza Fugazza (entera)',           precio: 18500 },
+  { cat: 'Pizzas', nombre: 'Pizza Pollo (1/2)',                precio: 11500 },
+  { cat: 'Pizzas', nombre: 'Pizza Pollo (entera)',             precio: 20500 },
+  { cat: 'Pizzas', nombre: 'Pizza Napolitana (1/2)',           precio: 11500 },
+  { cat: 'Pizzas', nombre: 'Pizza Napolitana (entera)',        precio: 20500 },
+  { cat: 'Pizzas', nombre: 'Pizza Calabresa (1/2)',            precio: 11500 },
+  { cat: 'Pizzas', nombre: 'Pizza Calabresa (entera)',         precio: 20500 },
+  { cat: 'Pizzas', nombre: 'Pizza Champignones (1/2)',         precio: 11500 },
+  { cat: 'Pizzas', nombre: 'Pizza Champignones (entera)',      precio: 20500 },
+  { cat: 'Pizzas', nombre: 'Pizza Rúcula (1/2)',               precio: 11500 },
+  { cat: 'Pizzas', nombre: 'Pizza Rúcula (entera)',            precio: 20500 },
+  { cat: 'Pizzas', nombre: 'Pizza Tomate y rúcula (1/2)',      precio: 11500 },
+  { cat: 'Pizzas', nombre: 'Pizza Tomate y rúcula (entera)',   precio: 20500 },
+  { cat: 'Pizzas', nombre: 'Pizza Capresse (1/2)',             precio: 11500 },
+  { cat: 'Pizzas', nombre: 'Pizza Capresse (entera)',          precio: 20500 },
+  { cat: 'Pizzas', nombre: 'Pizza Especial con anchoas (1/2)', precio: 12000 },
+  { cat: 'Pizzas', nombre: 'Pizza Especial con anchoas (entera)', precio: 22000 },
+  { cat: 'Pizzas', nombre: 'Pizza Mozzarella con roquefort (1/2)', precio: 12000 },
+  { cat: 'Pizzas', nombre: 'Pizza Mozzarella con roquefort (entera)', precio: 22000 },
+  { cat: 'Pizzas', nombre: 'Pizza Palmitos (1/2)',             precio: 12000 },
+  { cat: 'Pizzas', nombre: 'Pizza Palmitos (entera)',          precio: 22000 },
+  { cat: 'Pizzas', nombre: 'Pizza Tres quesos (1/2)',          precio: 12000 },
+  { cat: 'Pizzas', nombre: 'Pizza Tres quesos (entera)',       precio: 22000 },
+  { cat: 'Pizzas', nombre: 'Pizza Espinaca (1/2)',             precio: 12000 },
+  { cat: 'Pizzas', nombre: 'Pizza Espinaca (entera)',          precio: 22000 },
+  { cat: 'Pizzas', nombre: 'Pizza Ananá (1/2)',                precio: 12000 },
+  { cat: 'Pizzas', nombre: 'Pizza Ananá (entera)',             precio: 22000 },
+  { cat: 'Pizzas', nombre: 'Pizza Brasilera (1/2)',            precio: 12000 },
+  { cat: 'Pizzas', nombre: 'Pizza Brasilera (entera)',         precio: 22000 },
+  { cat: 'Pizzas', nombre: 'Pizza Rúcula y jamón crudo (1/2)', precio: 12000 },
+  { cat: 'Pizzas', nombre: 'Pizza Rúcula y jamón crudo (entera)', precio: 22000 },
+  // ENTRADAS / ACOMPAÑAMIENTOS
+  { cat: 'Entradas / Acompañamientos', nombre: 'Tortilla de papas o espinaca', precio: 8000, variantes: { label: 'Tipo', opciones: ['Papas', 'Espinaca'] } },
+  { cat: 'Entradas / Acompañamientos', nombre: 'Omelette de espinaca',         precio: 9000  },
+  { cat: 'Entradas / Acompañamientos', nombre: 'Omelette de jamón y queso',    precio: 9000  },
+  { cat: 'Entradas / Acompañamientos', nombre: 'Ensaladas especiales',         precio: 9500, variantes: { label: 'Tipo de ensalada', opciones: ['Caesar', 'Plaza', 'Tropical', 'Primavera', 'Atún'] } },
+  { cat: 'Entradas / Acompañamientos', nombre: 'Papas fritas chicas',          precio: 4000  },
+  { cat: 'Entradas / Acompañamientos', nombre: 'Papas fritas medianas',        precio: 6500  },
+  { cat: 'Entradas / Acompañamientos', nombre: 'Papas noisette',               precio: 8500  },
+  { cat: 'Entradas / Acompañamientos', nombre: 'Papas con cheddar o verdeo',   precio: 9000  },
+  // AL PLATO
+  { cat: 'Al plato', nombre: 'Milanesa sola',                      precio: 9000  },
+  { cat: 'Al plato', nombre: 'Milanesa de ternera c/ guarnición',  precio: 14000, variantes: { label: 'Guarnición', opciones: ['Fritas', 'Puré', 'Ensalada'] } },
+  { cat: 'Al plato', nombre: 'Napolitana de ternera c/ guarnición',precio: 16500, variantes: { label: 'Guarnición', opciones: ['Fritas', 'Puré', 'Ensalada'] } },
+  { cat: 'Al plato', nombre: 'Milanesa de pollo c/ guarnición',    precio: 13000, variantes: { label: 'Guarnición', opciones: ['Fritas', 'Puré', 'Ensalada'] } },
+  { cat: 'Al plato', nombre: 'Napolitana de pollo c/ guarnición',  precio: 15500, variantes: { label: 'Guarnición', opciones: ['Fritas', 'Puré', 'Ensalada'] } },
+  { cat: 'Al plato', nombre: 'Pechuga grillé c/ guarnición',       precio: 12000, variantes: { label: 'Guarnición', opciones: ['Fritas', 'Puré', 'Ensalada'] } },
+  { cat: 'Al plato', nombre: 'Lomo c/ guarnición',                 precio: 18000, variantes: { label: 'Guarnición', opciones: ['Fritas', 'Puré', 'Ensalada'] } },
+  { cat: 'Al plato', nombre: 'Lomo cebollado c/ guarnición',       precio: 21000, variantes: { label: 'Guarnición', opciones: ['Fritas', 'Puré', 'Ensalada'] } },
+  { cat: 'Al plato', nombre: 'Lomo completo c/ guarnición',        precio: 21000, variantes: { label: 'Guarnición', opciones: ['Fritas', 'Puré', 'Ensalada'] } },
+  { cat: 'Al plato', nombre: 'Huevo frito adicional',              precio: 500   },
+  // PASTAS
+  { cat: 'Pastas', nombre: 'Tallarines',                precio: 8000,  variantes: { label: 'Salsa', opciones: ['Bolognesa', 'Mixta', 'Crema', 'Filetto'] } },
+  { cat: 'Pastas', nombre: 'Sorrentinos',               precio: 10000, variantes: { label: 'Salsa', opciones: ['Bolognesa', 'Mixta', 'Crema', 'Filetto'] } },
+  { cat: 'Pastas', nombre: 'Ravioles',                  precio: 10000, variantes: { label: 'Salsa', opciones: ['Bolognesa', 'Mixta', 'Crema', 'Filetto'] } },
+  { cat: 'Pastas', nombre: 'Canelones',                 precio: 10000, variantes: { label: 'Salsa', opciones: ['Bolognesa', 'Mixta', 'Crema', 'Filetto'] } },
+  { cat: 'Pastas', nombre: 'Estofado de carne o pollo', precio: 4500,  variantes: { label: 'Tipo', opciones: ['Carne', 'Pollo', 'Albóndigas'] } },
+  // CAZUELAS
+  { cat: 'Cazuelas', nombre: 'Cazuela de salchichas',          precio: 5000  },
+  { cat: 'Cazuelas', nombre: 'Cazuela de albóndigas',          precio: 5000  },
+  { cat: 'Cazuelas', nombre: 'Cazuela de mondongo',            precio: 5000  },
+  { cat: 'Cazuelas', nombre: 'Cazuela de lomo y champignones', precio: 10000 },
+  // PICADAS
+  { cat: 'Picadas', nombre: 'Picada de milanesa', precio: 28000 },
+  { cat: 'Picadas', nombre: 'Picada plaza',        precio: 28000 },
+  { cat: 'Picadas', nombre: 'Tabla de fiambres',   precio: 23500 },
+  // EMPANADAS
+  { cat: 'Empanadas', nombre: 'Empanada Jamón y queso (x1)',  precio: 2000  },
+  { cat: 'Empanadas', nombre: 'Empanada Jamón y queso (x12)', precio: 20000 },
+  { cat: 'Empanadas', nombre: 'Empanada Pollo (x1)',          precio: 2000  },
+  { cat: 'Empanadas', nombre: 'Empanada Pollo (x12)',         precio: 20000 },
+  { cat: 'Empanadas', nombre: 'Empanada Verdura (x1)',        precio: 2000  },
+  { cat: 'Empanadas', nombre: 'Empanada Verdura (x12)',       precio: 20000 },
+  { cat: 'Empanadas', nombre: 'Empanada Cebolla y queso (x1)',  precio: 2000  },
+  { cat: 'Empanadas', nombre: 'Empanada Cebolla y queso (x12)', precio: 20000 },
+  // TARTAS
+  { cat: 'Tartas', nombre: 'Tarta Jamón y queso (1/2)',  precio: 12000 },
+  { cat: 'Tartas', nombre: 'Tarta Jamón y queso (entera)', precio: 20000 },
+  { cat: 'Tartas', nombre: 'Tarta Pollo (1/2)',          precio: 12000 },
+  { cat: 'Tartas', nombre: 'Tarta Pollo (entera)',       precio: 20000 },
+  { cat: 'Tartas', nombre: 'Tarta Verdura (1/2)',        precio: 12000 },
+  { cat: 'Tartas', nombre: 'Tarta Verdura (entera)',     precio: 20000 },
+  // BEBIDAS
+  { cat: 'Bebidas', nombre: 'Gaseosa x1.5L',  precio: 5500, variantes: { label: 'Sabor', opciones: ['Coca Cola', 'Sprite', 'Pomelo', 'Manzana'] } },
+  { cat: 'Bebidas', nombre: 'Gaseosa x500ml', precio: 2500, variantes: { label: 'Sabor', opciones: ['Coca Cola', 'Sprite', 'Saborizada', 'Agua'] } },
+  { cat: 'Bebidas', nombre: 'Cerveza Santa Fe x1L',      precio: 5000 },
+  { cat: 'Bebidas', nombre: 'Cerveza Miller x1L',        precio: 6500 },
+  { cat: 'Bebidas', nombre: 'Cerveza Heineken x1L',      precio: 7500 },
+  { cat: 'Bebidas', nombre: 'Latas x473ml',              precio: 3500 },
+];
+
+let carrito = []; // { nombre, precio, qty }
+
+const COMBOS_DEFAULT = Array.from({length: 8}, (_, i) => ({
+  id: i + 1, nombre: '', descripcion: '', precio: 0, activo: false
+}));
+let COMBOS = JSON.parse(JSON.stringify(COMBOS_DEFAULT));
+
+let ENVIO_CON_MENU = 1000;
+let ENVIO_SIN_MENU = 1500;
+
+// Cargar carta personalizada desde localStorage como fallback temporal
+const CARTA_SAVED = JSON.parse(localStorage.getItem('roti_carta_full') || 'null');
+if (CARTA_SAVED) {
+  CARTA_SAVED.forEach(saved => {
+    const existing = CARTA.find(p => p.nombre === saved.nombre);
+    if (existing) { existing.precio = saved.precio; existing.cat = saved.cat; }
+    else CARTA.push({ cat: saved.cat, nombre: saved.nombre, precio: saved.precio });
+  });
+}
+
+let pedidos  = [];
+let salidas  = [];
+let clientes = JSON.parse(localStorage.getItem('roti_clientes') || '[]');
+let turno    = localStorage.getItem('roti_turno') || 'mediodia';
+let zonasel     = null;
+let modalidadsel = 'entrega';
+let tiposel  = 'inmediato';
+let cantMenu = [0, 0, 0, 0];
+let modalCb  = null;
+let pedidoEditandoId = null;
+
+// ═══ CLOCK ═══
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+}
+setInterval(updateClock, 1000); updateClock();
+
+// ═══ TURNO ═══
+function applyTurno() {
+  const isMediodia = turno === 'mediodia';
+  document.getElementById('turnoBadge').textContent = isMediodia ? '☀️ Mediodía' : '🌙 Noche';
+  document.getElementById('productos-mediodia').classList.toggle('hidden', !isMediodia);
+  document.getElementById('combos-form-section').classList.toggle('hidden', isMediodia);
+  document.getElementById('label-carta').textContent = isMediodia ? 'Otros productos de la carta (opcional)' : 'Pedido (a la carta)';
+  localStorage.setItem('roti_turno', turno);
+}
+function toggleTurno() {
+  turno = turno === 'mediodia' ? 'noche' : 'mediodia';
+  applyTurno();
+}
+applyTurno();
+
+// ═══ MENU MEDIODIA ═══
+// ═══ DESCRIPCIÓN DIARIA MENÚ 1 Y 2 ═══
+function getHoy() { return new Date().toLocaleDateString('es-AR'); }
+function cargarDescripcionesMenu() {
+  const data = JSON.parse(localStorage.getItem('roti_desc_menu') || '{}');
+  if (data.fecha !== getHoy()) return { fecha: getHoy(), m0: '', m1: '' };
+  return data;
+}
+let descMenuDia = cargarDescripcionesMenu();
+function guardarDescripcionMenu(idx, val) {
+  descMenuDia.fecha = getHoy();
+  descMenuDia['m' + idx] = val;
+  localStorage.setItem('roti_desc_menu', JSON.stringify(descMenuDia));
+}
+
+function buildMenu() {
+  const g = document.getElementById('menu-grid');
+  g.innerHTML = MENUS_PRECIOS.map((m, i) => `
+    <div class="menu-item" style="flex-direction:column;align-items:stretch;gap:6px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <span>${m.nombre}</span>
+          <div style="font-size:11px;color:var(--accent);font-family:'JetBrains Mono',monospace">$${m.precio.toLocaleString('es-AR')}</div>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty(${i}, -1)">−</button>
+          <span class="qty-num" id="qty-${i}">0</span>
+          <button class="qty-btn" onclick="changeQty(${i}, 1)">+</button>
+        </div>
+      </div>
+      ${i < 2 ? `<input type="text" class="menu-desc-input" id="desc-menu-${i}" placeholder="Descripción de hoy (ej: milanesa con puré)" value="${(descMenuDia['m'+i]||'').replace(/"/g,'&quot;')}" oninput="guardarDescripcionMenu(${i}, this.value)">` : ''}
+    </div>
+  `).join('');
+}
+function changeQty(i, d) {
+  cantMenu[i] = Math.max(0, cantMenu[i] + d);
+  document.getElementById('qty-' + i).textContent = cantMenu[i];
+  // actualizar total en tiempo real si mediodía
+  actualizarTotalMediodia();
+}
+function actualizarTotalMediodia() {
+  renderCarrito(); // refresca el total combinado (menú + carta + envío correcto)
+}
+buildMenu();
+
+// ═══ COMBOS ═══
+function buildCombosForm() {
+  const section = document.getElementById('combos-form-section');
+  if (!section) return;
+  // Solo mostrar de noche
+  if (turno === 'mediodia') { section.classList.add('hidden'); return; }
+  const activos = COMBOS.filter(c => c.activo && c.nombre);
+  const cont = document.getElementById('combos-form-lista');
+  if (!cont) return;
+  if (activos.length === 0) { section.classList.add('hidden'); return; }
+  section.classList.remove('hidden');
+  cont.innerHTML = activos.map(c => `
+    <div class="menu-item" style="flex-direction:column;align-items:stretch;gap:4px;cursor:pointer" onclick="agregarCombo(${c.id})">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-weight:700;font-size:13px">${c.nombre}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent)">$${c.precio.toLocaleString('es-AR')}</span>
+      </div>
+      ${c.descripcion ? `<div style="font-size:11px;color:var(--muted);line-height:1.3">${c.descripcion}</div>` : ''}
+    </div>`).join('');
+}
+
+function agregarCombo(id) {
+  const combo = COMBOS.find(c => c.id === id);
+  if (!combo) return;
+  const overlay = document.getElementById('modal-overlay');
+  overlay.querySelector('.modal').innerHTML = `
+    <h3>${combo.nombre}</h3>
+    <p style="color:var(--muted);font-size:13px;margin:6px 0 16px">${combo.descripcion || ''}</p>
+    <p style="font-size:13px;margin-bottom:12px">¿Agregar una gaseosa 1.5L <strong>sin cargo</strong>?</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+      <button class="btn-sm" style="padding:10px;font-size:14px" onclick="confirmarCombo(${id},'Coca Cola 1.5L')">🥤 Coca Cola 1.5L</button>
+      <button class="btn-sm" style="padding:10px;font-size:14px" onclick="confirmarCombo(${id},'Sprite 1.5L')">🥤 Sprite 1.5L</button>
+      <button class="btn-sm" style="padding:10px;font-size:14px;color:var(--muted)" onclick="confirmarCombo(${id},null)">Sin gaseosa</button>
+    </div>
+    <div class="modal-btns"><button class="modal-cancel" onclick="closeModal();restaurarModal()">Cancelar</button></div>
+  `;
+  overlay.classList.remove('hidden');
+}
+
+function confirmarCombo(id, gaseosa) {
+  const combo = COMBOS.find(c => c.id === id);
+  if (!combo) return;
+  // Ítems del combo separados como líneas individuales
+  const lineas = combo.descripcion
+    ? combo.descripcion.split(/[,\n]+/).map(l => l.trim()).filter(Boolean)
+    : [combo.nombre];
+  // Primer ítem lleva el precio del combo, el resto $0
+  lineas.forEach((item, i) => {
+    carrito.push({ nombre: item, precio: i === 0 ? combo.precio : 0, qty: 1 });
+  });
+  if (gaseosa) {
+    carrito.push({ nombre: `${gaseosa} (sin cargo)`, precio: 0, qty: 1 });
+  }
+  // Agregar nombre del combo en obs para que aparezca en comanda
+  const obsEl = document.getElementById('f-obs');
+  if (obsEl) {
+    const actual = obsEl.value.trim();
+    obsEl.value = actual ? actual + ' | ' + combo.nombre : combo.nombre;
+  }
+  restaurarModal();
+  closeModal();
+  renderCarrito();
+  showToast(`✅ ${combo.nombre} agregado`, 'ok');
+}
+
+function renderConfigCombos() {
+  const cont = document.getElementById('cfg-combos-lista');
+  if (!cont) return;
+  cont.innerHTML = COMBOS.map(c => `
+    <div style="border:1px solid var(--border);border-radius:var(--r-sm);padding:12px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <span style="font-size:12px;font-weight:700;color:var(--muted);min-width:60px">Combo ${c.id}</span>
+        <input type="checkbox" id="combo-activo-${c.id}" ${c.activo?'checked':''}>
+        <label for="combo-activo-${c.id}" style="font-size:12px;color:var(--muted)">Activo</label>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nombre</label>
+          <input type="text" id="combo-nombre-${c.id}" value="${c.nombre.replace(/"/g,'&quot;')}" placeholder="Ej: Combo Familiar">
+        </div>
+        <div class="form-group">
+          <label>Precio</label>
+          <input type="number" id="combo-precio-${c.id}" value="${c.precio||''}" placeholder="0">
+        </div>
+        <div class="form-group full">
+          <label>Descripción <span style="font-weight:400;color:var(--muted)">(ítems separados por coma o enter)</span></label>
+          <textarea id="combo-desc-${c.id}" rows="2" style="resize:vertical" placeholder="Ej: Lomito completo, Fritas medianas, Gaseosa 500ml">${c.descripcion}</textarea>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+async function guardarCombos() {
+  COMBOS.forEach(c => {
+    c.activo      = document.getElementById(`combo-activo-${c.id}`)?.checked || false;
+    c.nombre      = document.getElementById(`combo-nombre-${c.id}`)?.value.trim() || '';
+    c.precio      = parseInt(document.getElementById(`combo-precio-${c.id}`)?.value) || 0;
+    c.descripcion = document.getElementById(`combo-desc-${c.id}`)?.value.trim() || '';
+  });
+  try {
+    await db.collection('config').doc('combos').set({ lista: COMBOS });
+    buildCombosForm();
+    showToast('✅ Combos guardados', 'ok');
+  } catch(e) { showToast('⚠️ Error: ' + e.message, 'warn'); }
+}
+
+// ═══ CONFIG ═══
+let cfgProdIdx = null;
+let cfgCatActual = 'todas';
+
+function renderConfig() {
+  // Menús
+  document.getElementById('config-menus').innerHTML = MENUS_PRECIOS.map((m, i) => `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;align-items:end">
+      <div class="form-group">
+        <label>Nombre</label>
+        <input type="text" id="cfg-menu-nombre-${i}" value="${m.nombre.replace(/"/g,'&quot;')}" placeholder="Nombre del menú">
+      </div>
+      <div class="form-group">
+        <label>Precio</label>
+        <input type="number" id="cfg-menu-${i}" value="${m.precio}" placeholder="0">
+      </div>
+    </div>`).join('');
+  document.getElementById('cfg-envio-menu').value  = ENVIO_CON_MENU;
+  document.getElementById('cfg-envio-carta').value = ENVIO_SIN_MENU;
+
+  // Botones de categoría
+  const cats = [...new Set(CARTA.map(p => p.cat))];
+  document.getElementById('cfg-cat-btns').innerHTML = cats.map(c =>
+    `<button class="cfg-cat-btn" onclick="cfgFiltrarCat('${c.replace(/'/g,"\\'")
+}',this)">${c}</button>`).join('');
+
+  cfgRenderLista();
+}
+
+function cfgFiltrarCat(cat, btn) {
+  cfgCatActual = cat;
+  document.querySelectorAll('.cfg-cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  cfgRenderLista();
+}
+
+function cfgFiltrar() { cfgRenderLista(); }
+
+// ═══ RESUMEN ═══
+let cierres = [];
+
+db.collection('cierres').orderBy('id', 'desc').onSnapshot(snap => {
+  cierres = snap.docs.map(d => d.data());
+  if (document.getElementById('panel-resumen').classList.contains('active')) renderResumen();
+});
+
+function renderResumen() {
+  const cont = document.getElementById('resumen-lista');
+  if (cierres.length === 0) {
+    cont.innerHTML = '<div class="empty"><div class="ico">📊</div><p>Todavía no hay cierres registrados.</p></div>';
+    return;
+  }
+
+  // Agrupar por fecha
+  const porFecha = {};
+  cierres.forEach(c => {
+    if (!porFecha[c.fecha]) porFecha[c.fecha] = [];
+    porFecha[c.fecha].push(c);
+  });
+
+  cont.innerHTML = Object.entries(porFecha).map(([fecha, lista]) => {
+    const totalDia = lista.reduce((s, c) => s + (c.totalGeneral || 0), 0);
+    const pedidosDia = lista.reduce((s, c) => s + (c.totalPedidos || 0), 0);
+
+    const turnosHtml = lista.map(c => {
+      const turnoLabel = c.turno === 'mediodia' ? '☀️ Mediodía' : '🌙 Noche';
+
+      // Métodos de pago
+      const metodosHtml = Object.entries(c.metodos || {})
+        .filter(([, v]) => v > 0)
+        .map(([m, v]) => `<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0">
+          <span style="color:var(--muted)">${m}</span>
+          <span style="font-family:'JetBrains Mono',monospace">$${v.toLocaleString('es-AR')}</span>
+        </div>`).join('');
+
+      // Repartidores
+      const repsHtml = Object.entries(c.repartidores || {}).map(([r, d]) => {
+        const metsDet = Object.entries(d.metodos || {})
+          .filter(([, v]) => v > 0)
+          .map(([m, v]) => `<div style="display:flex;justify-content:space-between;font-size:11px;padding:1px 0 1px 12px;color:var(--muted)">
+            <span>${m}</span>
+            <span style="font-family:'JetBrains Mono',monospace;color:var(--text)">$${v.toLocaleString('es-AR')}</span>
+          </div>`).join('');
+        return `<div style="margin-bottom:4px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700">
+            <span>🛵 ${r} <span style="font-weight:400;color:var(--muted)">(${d.pedidos} pedidos)</span></span>
+            <span style="font-family:'JetBrains Mono',monospace;color:var(--accent)">$${d.total.toLocaleString('es-AR')}</span>
+          </div>
+          ${metsDet}
+        </div>`;
+      }).join('');
+
+      return `<div style="border:1px solid var(--border);border-radius:var(--r-sm);padding:12px;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <span style="font-size:13px;font-weight:700">${turnoLabel}</span>
+          <span style="font-size:11px;color:var(--muted)">${c.hora}hs · ${c.totalPedidos} pedidos</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px">
+          <div style="background:var(--surface2);border-radius:5px;padding:6px 8px;text-align:center">
+            <div style="font-size:18px;font-weight:700;color:var(--accent);font-family:'JetBrains Mono',monospace">$${(c.totalGeneral||0).toLocaleString('es-AR')}</div>
+            <div style="font-size:10px;color:var(--muted);text-transform:uppercase">Total</div>
+          </div>
+          <div style="background:var(--surface2);border-radius:5px;padding:6px 8px;text-align:center">
+            <div style="font-size:16px;font-weight:700;color:var(--zona-a);font-family:'JetBrains Mono',monospace">${c.totalDelivery||0}</div>
+            <div style="font-size:10px;color:var(--muted);text-transform:uppercase">Delivery</div>
+          </div>
+          <div style="background:var(--surface2);border-radius:5px;padding:6px 8px;text-align:center">
+            <div style="font-size:16px;font-weight:700;color:var(--zona-b);font-family:'JetBrains Mono',monospace">${c.totalLocal||0}</div>
+            <div style="font-size:10px;color:var(--muted);text-transform:uppercase">Retiro</div>
+          </div>
+        </div>
+        ${metodosHtml ? `<div style="margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border)">${metodosHtml}</div>` : ''}
+        ${repsHtml ? `<div>${repsHtml}</div>` : ''}
+      </div>`;
+    }).join('');
+
+    return `<div class="form-card" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="font-size:15px;font-weight:700">${fecha}</div>
+        <div style="text-align:right">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:16px;color:var(--accent);font-weight:700">$${totalDia.toLocaleString('es-AR')}</div>
+          <div style="font-size:11px;color:var(--muted)">${pedidosDia} pedidos · ${lista.length} turno${lista.length>1?'s':''}</div>
+        </div>
+      </div>
+      ${turnosHtml}
+    </div>`;
+  }).join('');
+}
+
+async function confirmarBorrarHistorial() {
+  openModal('Borrar historial', '¿Borrar todo el historial de cierres? Esta acción no se puede deshacer.', async () => {
+    const snap = await db.collection('cierres').get();
+    const batch = db.batch();
+    snap.forEach(d => batch.delete(d.ref));
+    await batch.commit();
+    showToast('Historial borrado', 'warn');
+  });
+}
+function renderConfigRepartidores() {
+  const cont = document.getElementById('cfg-repartidores-lista');
+  if (!cont) return;
+  cont.innerHTML = REPARTIDORES.map((r, i) => `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <span style="font-size:12px;color:var(--muted);min-width:90px;font-weight:600">Repartidor ${r.id}</span>
+      <input type="text" id="rep-nombre-${r.id}" value="${r.nombre.replace(/"/g,'&quot;')}" placeholder="Nombre del repartidor" style="flex:1">
+    </div>`).join('');
+}
+
+async function guardarRepartidores() {
+  REPARTIDORES.forEach(r => {
+    const val = document.getElementById(`rep-nombre-${r.id}`)?.value.trim();
+    if (val) r.nombre = val;
+  });
+  try {
+    await db.collection('config').doc('repartidores').set({ lista: REPARTIDORES });
+    showToast('✅ Repartidores guardados', 'ok');
+  } catch(e) { showToast('⚠️ Error: ' + e.message, 'warn'); }
+}
+
+function cfgRenderClientes() {
+  const q = (document.getElementById('cfg-busca-cliente')?.value || '').toLowerCase();
+  const lista = clientes.filter(c => !q || c.nombre.toLowerCase().includes(q) || (c.dir||'').toLowerCase().includes(q));
+  const cont = document.getElementById('cfg-lista-clientes');
+  if (!cont) return;
+  if (lista.length === 0) {
+    cont.innerHTML = `<div style="text-align:center;padding:16px;color:var(--muted);font-size:13px">${q ? 'Sin resultados' : 'No hay clientes guardados'}</div>`;
+    return;
+  }
+  cont.innerHTML = lista.map(c => `
+    <div class="cfg-prod-row">
+      <div class="cfg-prod-info">
+        <div class="cfg-prod-nombre">${c.nombre}${c.tel ? ' · ' + c.tel : ''}</div>
+        <div class="cfg-prod-cat">📍 ${c.dir || '—'} ${c.zona && ZONAS[c.zona] ? '· ' + ZONAS[c.zona].label : ''}</div>
+      </div>
+      <button class="btn-sm danger" onclick="cfgEliminarCliente('${c.nombre.replace(/'/g,"\\'")}')">🗑️</button>
+    </div>`).join('');
+}
+
+function cfgEliminarCliente(nombre) {
+  openModal('Eliminar cliente', `¿Eliminar a ${nombre} de la base de clientes?`, () => {
+    clientes = clientes.filter(c => c.nombre !== nombre);
+    saveClientes();
+    cfgRenderClientes();
+    showToast('Cliente eliminado', 'warn');
+  });
+}
+
+function cfgExportarClientes() {
+  const json = JSON.stringify(clientes, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'clientes-rotiseria.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function cfgImportarClientes(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data)) throw new Error();
+      data.forEach(c => {
+        if (!clientes.find(x => x.nombre === c.nombre)) clientes.push(c);
+      });
+      clientes.sort((a,b) => a.nombre.localeCompare(b.nombre));
+      saveClientes();
+      cfgRenderClientes();
+      showToast(`✅ ${data.length} clientes importados`, 'ok');
+    } catch { showToast('⚠️ Archivo inválido', 'warn'); }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+function cfgRenderLista() {
+  const q = (document.getElementById('cfg-busca')?.value || '').toLowerCase();
+  const lista = CARTA.filter(p => {
+    const matchCat = cfgCatActual === 'todas' || p.cat === cfgCatActual;
+    const matchQ   = !q || p.nombre.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  document.getElementById('cfg-lista-carta').innerHTML = lista.length === 0
+    ? `<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">No hay productos</div>`
+    : lista.map(p => {
+        const idx = CARTA.indexOf(p);
+        return `<div class="cfg-prod-row">
+          <div class="cfg-prod-info">
+            <div class="cfg-prod-nombre">${p.nombre}</div>
+            <div class="cfg-prod-cat">${p.cat}</div>
+          </div>
+          <span class="cfg-prod-precio">$${p.precio.toLocaleString('es-AR')}</span>
+          <button class="btn-sm" onclick="cfgEditarProducto(${idx})" style="flex-shrink:0">✏️</button>
+          <button class="btn-sm danger" onclick="cfgEliminarProducto(${idx})" style="flex-shrink:0">🗑️</button>
+        </div>`;
+      }).join('');
+}
+
+function cfgEditarProducto(idx) {
+  const p = CARTA[idx];
+  const cats = [...new Set(CARTA.map(x => x.cat))];
+  const overlay = document.getElementById('modal-overlay');
+  overlay.querySelector('.modal').innerHTML = `
+    <h3>Editar producto</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;margin:14px 0">
+      <div class="form-group">
+        <label>Nombre</label>
+        <input type="text" id="ep-nombre" value="${p.nombre.replace(/"/g,'&quot;')}">
+      </div>
+      <div class="form-group">
+        <label>Categoría</label>
+        <select id="ep-cat">
+          ${cats.map(c => `<option value="${c}" ${c===p.cat?'selected':''}>${c}</option>`).join('')}
+          <option value="__nueva__">+ Nueva categoría...</option>
+        </select>
+      </div>
+      <div class="form-group hidden" id="ep-cat-nueva-row">
+        <label>Nueva categoría</label>
+        <input type="text" id="ep-cat-nueva" placeholder="Nombre de la categoría">
+      </div>
+      <div class="form-group">
+        <label>Precio</label>
+        <input type="number" id="ep-precio" value="${p.precio}">
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal();restaurarModal()">Cancelar</button>
+      <button class="modal-confirm" onclick="cfgGuardarEdicion(${idx})">Guardar</button>
+    </div>
+  `;
+  overlay.querySelector('#ep-cat').addEventListener('change', function() {
+    document.getElementById('ep-cat-nueva-row').classList.toggle('hidden', this.value !== '__nueva__');
+  });
+  overlay.classList.remove('hidden');
+}
+
+function cfgGuardarEdicion(idx) {
+  const nombre = document.getElementById('ep-nombre').value.trim();
+  const precio = parseInt(document.getElementById('ep-precio').value);
+  let cat = document.getElementById('ep-cat').value;
+  if (cat === '__nueva__') cat = document.getElementById('ep-cat-nueva').value.trim();
+  if (!nombre || !cat || isNaN(precio)) { showToast('⚠️ Completá todos los campos', 'warn'); return; }
+  CARTA[idx].nombre = nombre;
+  CARTA[idx].cat    = cat;
+  CARTA[idx].precio = precio;
+  cfgGuardarCarta();
+  restaurarModal();
+  closeModal();
+  cfgRenderLista();
+  showToast('✅ Producto actualizado', 'ok');
+}
+
+function cfgEliminarProducto(idx) {
+  const p = CARTA[idx];
+  openModal('Eliminar producto', `¿Eliminar "${p.nombre}" de la carta?`, () => {
+    CARTA.splice(idx, 1);
+    cfgGuardarCarta();
+    cfgRenderLista();
+    showToast('Producto eliminado', 'warn');
+  });
+}
+
+function cfgNuevoProducto() {
+  const cats = [...new Set(CARTA.map(x => x.cat))];
+  const overlay = document.getElementById('modal-overlay');
+  overlay.querySelector('.modal').innerHTML = `
+    <h3>Nuevo producto</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;margin:14px 0">
+      <div class="form-group">
+        <label>Nombre</label>
+        <input type="text" id="np-nombre" placeholder="Ej: Suprema de pollo">
+      </div>
+      <div class="form-group">
+        <label>Categoría</label>
+        <select id="np-cat" onchange="document.getElementById('np-cat-nueva-row').classList.toggle('hidden',this.value!=='__nueva__')">
+          ${cats.map(c => `<option value="${c}">${c}</option>`).join('')}
+          <option value="__nueva__">+ Nueva categoría...</option>
+        </select>
+      </div>
+      <div class="form-group hidden" id="np-cat-nueva-row">
+        <label>Nueva categoría</label>
+        <input type="text" id="np-cat-nueva" placeholder="Nombre de la categoría">
+      </div>
+      <div class="form-group">
+        <label>Precio</label>
+        <input type="number" id="np-precio" placeholder="0">
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal();restaurarModal()">Cancelar</button>
+      <button class="modal-confirm" onclick="cfgAgregarProducto()">Agregar</button>
+    </div>
+  `;
+  overlay.classList.remove('hidden');
+}
+
+function cfgAgregarProducto() {
+  const nombre = document.getElementById('np-nombre').value.trim();
+  const precio = parseInt(document.getElementById('np-precio').value);
+  let cat = document.getElementById('np-cat').value;
+  if (cat === '__nueva__') cat = document.getElementById('np-cat-nueva').value.trim();
+  if (!nombre || !cat || isNaN(precio)) { showToast('⚠️ Completá todos los campos', 'warn'); return; }
+  CARTA.push({ cat, nombre, precio });
+  cfgGuardarCarta();
+  restaurarModal();
+  closeModal();
+  cfgCatActual = 'todas';
+  document.querySelectorAll('.cfg-cat-btn').forEach((b,i) => b.classList.toggle('active', i===0));
+  renderConfig();
+  showToast('✅ Producto agregado a la carta', 'ok');
+}
+
+function cfgGuardarCarta() {
+  const custom = CARTA.map(p => ({ nombre: p.nombre, cat: p.cat, precio: p.precio }));
+  localStorage.setItem('roti_carta_full', JSON.stringify(custom));
+  db.collection('config').doc('carta').set({ productos: custom });
+}
+
+async function guardarConfig() {
+  MENUS_PRECIOS.forEach((m, i) => {
+    const nombre = document.getElementById('cfg-menu-nombre-' + i)?.value.trim();
+    const precio = parseInt(document.getElementById('cfg-menu-' + i)?.value);
+    if (nombre) m.nombre = nombre;
+    if (!isNaN(precio) && precio >= 0) m.precio = precio;
+  });
+  const em = parseInt(document.getElementById('cfg-envio-menu').value);
+  const ec = parseInt(document.getElementById('cfg-envio-carta').value);
+  if (!isNaN(em) && em >= 0) ENVIO_CON_MENU = em;
+  if (!isNaN(ec) && ec >= 0) ENVIO_SIN_MENU = ec;
+
+  try {
+    await db.collection('config').doc('ajustes').set({
+      menus: JSON.parse(JSON.stringify(MENUS_PRECIOS)),
+      envioMenu: ENVIO_CON_MENU,
+      envioCarta: ENVIO_SIN_MENU,
+    });
+    buildMenu();
+    showToast('✅ Configuración guardada', 'ok');
+  } catch(e) {
+    showToast('⚠️ Error al guardar: ' + e.message, 'warn');
+  }
+}
+
+// ═══ ZONA ═══
+function selZona(z) {
+  zonasel = z;
+  document.querySelectorAll('.zona-btn').forEach(b => b.classList.remove('sel'));
+  document.querySelector(`.zona-btn[data-zona="${z}"]`).classList.add('sel');
+}
+
+// ═══ MODALIDAD ═══
+function selModalidad(m) {
+  modalidadsel = m;
+  document.getElementById('modo-entrega').classList.toggle('active', m === 'entrega');
+  document.getElementById('modo-retira').classList.toggle('active', m === 'retira');
+  document.getElementById('dir-row').classList.toggle('hidden', m === 'retira');
+  document.getElementById('zona-row').classList.toggle('hidden', m === 'retira');
+  if (m === 'retira') { zonasel = null; document.querySelectorAll('.zona-btn').forEach(b => b.classList.remove('sel')); }
+}
+
+// ═══ TIPO ═══
+function selTipo(t) {
+  tiposel = t;
+  document.getElementById('tipo-inm').classList.toggle('active', t === 'inmediato');
+  document.getElementById('tipo-prog').classList.toggle('active', t === 'programado');
+  document.getElementById('horario-row').classList.toggle('hidden', t !== 'programado');
+}
+function actualizarHorario(val) {
+  document.getElementById('horario-texto').textContent = val ? 'Entrega a las ' + val : 'Seleccioná la hora arriba';
+}
+
+// ═══ TABS ═══
+function showTab(t) {
+  ['nuevo','pedidos','salidas','resumen','config'].forEach(id => {
+    document.getElementById('panel-' + id).classList.toggle('active', id === t);
+    document.getElementById('tab-' + id).classList.toggle('active', id === t);
+  });
+  if (t === 'pedidos') renderPedidos();
+  if (t === 'salidas') renderSalidas();
+  if (t === 'resumen') renderResumen();
+  if (t === 'config')  { renderConfig(); renderConfigCombos(); renderConfigRepartidores(); cfgRenderClientes(); }
+}
+
+// ═══ GUARDAR PEDIDO ═══
+function guardarPedido() {
+  const nombre = document.getElementById('f-nombre').value.trim();
+  const tel    = document.getElementById('f-tel').value.trim();
+  const dir    = modalidadsel === 'retira' ? 'RETIRA' : document.getElementById('f-dir').value.trim();
+
+  if (!nombre) { showToast('⚠️ Ingresá el nombre del cliente', 'warn'); return; }
+  if (modalidadsel === 'entrega') {
+    if (!dir)    { showToast('⚠️ Ingresá la dirección', 'warn'); return; }
+    if (!zonasel){ showToast('⚠️ Seleccioná una zona', 'warn'); return; }
+  }
+
+  // Ítems de menú (solo si es turno mediodía y hay cantidades)
+  let itemsMenu = [];
+  let subtotalMenus = 0;
+  if (turno === 'mediodia') {
+    MENUS_PRECIOS.forEach((m, i) => {
+      if (cantMenu[i] > 0) {
+        const desc = (i < 2 && descMenuDia['m' + i]) ? ` - ${descMenuDia['m' + i]}` : '';
+        itemsMenu.push(`${cantMenu[i]}x ${m.nombre}${desc}`);
+        subtotalMenus += cantMenu[i] * m.precio;
+      }
+    });
+  }
+
+  // Ítems de carta
+  const itemsCarta = carrito.map(i => `${i.qty}x ${i.nombre}`);
+  const subtotalCarta = carrito.reduce((s, i) => s + i.precio * i.qty, 0);
+
+  // Pedido libre
+  const itemLibre = (document.getElementById('f-libre')?.value || '').trim();
+  const itemLibrePrecio = parseInt(document.getElementById('f-libre-precio')?.value || '0') || 0;
+  const itemLibreLineas = itemLibre ? itemLibre.split('\n').map(l => l.trim()).filter(Boolean) : [];
+
+  if (itemsMenu.length === 0 && itemsCarta.length === 0 && !itemLibre) {
+    showToast('⚠️ Agregá al menos un producto', 'warn'); return;
+  }
+
+  const items = [...itemsMenu, ...itemsCarta, ...itemLibreLineas].join('||');
+
+  // Calcular total: si retira, no hay costo de envío
+  const incluyeMenu = itemsMenu.length > 0;
+  const envio = modalidadsel === 'retira' ? 0 : (incluyeMenu ? ENVIO_CON_MENU : ENVIO_SIN_MENU);
+  const totalPedido = (subtotalMenus + subtotalCarta + itemLibrePrecio) + envio;
+
+  let horaEntrega = null;
+  if (tiposel === 'programado') {
+    horaEntrega = document.getElementById('f-hora-entrega').value;
+    if (!horaEntrega) { showToast('⚠️ Ingresá la hora de entrega', 'warn'); return; }
+  }
+
+  const now = new Date();
+  const pedido = {
+    id: pedidoEditandoId !== null ? pedidoEditandoId : Date.now(),
+    nombre, tel, dir,
+    zona: modalidadsel === 'retira' ? 'RETIRO' : zonasel,
+    modalidad: modalidadsel,
+    items,
+    total: totalPedido,
+    turno,
+    tipo: tiposel,
+    horaEntrega,
+    obs: document.getElementById('f-obs').value.trim(),
+    horaIngreso: pedidoEditandoId !== null
+      ? (pedidos.find(x => x.id === pedidoEditandoId)?.horaIngreso || now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }))
+      : now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }),
+    estado: pedidoEditandoId !== null
+      ? (pedidos.find(x => x.id === pedidoEditandoId)?.estado || 'pendiente')
+      : 'pendiente',
+  };
+
+  // Agregar metodoPago solo si existe (Firebase no acepta undefined)
+  const metodoPagoExistente = pedidoEditandoId !== null
+    ? pedidos.find(x => x.id === pedidoEditandoId)?.metodoPago
+    : null;
+  if (metodoPagoExistente) pedido.metodoPago = metodoPagoExistente;
+
+  // ═══ VALIDACIONES DE HORARIO (solo para pedidos nuevos) ═══
+  if (pedidoEditandoId === null) {
+    const horarioRef = pedido.tipo === 'programado' ? pedido.horaEntrega : pedido.horaIngreso.slice(0,5);
+    const pendientesMismoHorario = pedidos.filter(p => {
+      if (p.estado === 'entregado') return false;
+      if (p.id === pedido.id) return false; // excluir el propio pedido si es edición
+      const hRef = p.tipo === 'programado' ? p.horaEntrega : (p.horaIngreso || '').slice(0,5);
+      return hRef === horarioRef;
+    });
+
+    const totalMismoHorario = pendientesMismoHorario.length;
+    const mismaZonaCount = pendientesMismoHorario.filter(p => p.modalidad !== 'retira' && p.zona === pedido.zona).length;
+    const hayOtrasZonas = pedido.modalidad === 'entrega' &&
+      pendientesMismoHorario.some(p => p.modalidad !== 'retira' && p.zona !== pedido.zona);
+
+    if (pedido.modalidad === 'entrega' && mismaZonaCount >= 3) {
+      openModal(
+        'Muchos pedidos en este horario y zona',
+        `Ya hay ${mismaZonaCount} pedidos para las ${horarioRef} en ${ZONAS[pedido.zona].label}. ¿Querés agregar este pedido igual?`,
+        () => confirmarYGuardarPedido(pedido)
+      );
+      return;
+    }
+
+    if (hayOtrasZonas) {
+      openModal(
+        'Hay pedidos de otra zona en este horario',
+        `Para las ${horarioRef} ya hay pedidos cargados de otra zona. ¿Confirmás este pedido?`,
+        () => confirmarYGuardarPedido(pedido)
+      );
+      return;
+    }
+
+    if (totalMismoHorario >= 5) {
+      openModal(
+        'Horario muy cargado',
+        `Ya hay ${totalMismoHorario} pedidos (entre retiros y envíos) para las ${horarioRef}. ¿Querés agregar más pedidos en ese horario?`,
+        () => confirmarYGuardarPedido(pedido)
+      );
+      return;
+    }
+  }
+
+  confirmarYGuardarPedido(pedido);
+}
+
+async function confirmarYGuardarPedido(pedido) {
+  const esEdicion = pedidoEditandoId !== null;
+
+  // Actualizar array local
+  if (esEdicion) {
+    const idx = pedidos.findIndex(x => x.id === pedido.id);
+    if (idx >= 0) pedidos[idx] = pedido;
+    else pedidos.push(pedido);
+    pedidoEditandoId = null;
+    const btn = document.querySelector('.btn-submit');
+    if (btn) { btn.textContent = 'Guardar pedido →'; btn.style.background = ''; }
+  } else {
+    pedidos.push(pedido);
+  }
+
+  guardarCliente(pedido);
+  await savePedido(pedido);
+  saveClientes();
+  resetForm();
+  updateBadges();
+  checkSugerencia();
+
+  // Ofrecer imprimir comanda inmediatamente
+  restaurarModal();
+  const overlay = document.getElementById('modal-overlay');
+  overlay.querySelector('.modal').innerHTML = `
+    <h3>${esEdicion ? '✅ Pedido actualizado' : '✅ Pedido guardado'}</h3>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 20px">${pedido.nombre} · ${(pedido.items||'').split('||')[0]}</p>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal();restaurarModal()">Cerrar</button>
+      <button class="modal-confirm" onclick="closeModal();restaurarModal();imprimirComanda(${pedido.id})">🖨️ Imprimir comanda</button>
+    </div>
+  `;
+  overlay.classList.remove('hidden');
+}
+
+function resetForm() {
+  document.getElementById('f-nombre').value = '';
+  document.getElementById('f-tel').value = '';
+  document.getElementById('f-dir').value = '';
+  document.getElementById('f-obs').value = '';
+  document.getElementById('f-libre') && (document.getElementById('f-libre').value = '');
+  document.getElementById('f-libre-precio') && (document.getElementById('f-libre-precio').value = '');
+  document.getElementById('f-hora-entrega').value = '';
+  document.getElementById('horario-texto').textContent = 'Seleccioná la hora arriba';
+  cantMenu = [0, 0, 0, 0];
+  buildMenu();
+  actualizarTotalMediodia();
+  carrito = [];
+  renderCarrito();
+  document.getElementById('f-busca-producto') && (document.getElementById('f-busca-producto').value = '');
+  zonasel = null;
+  document.querySelectorAll('.zona-btn').forEach(b => b.classList.remove('sel'));
+  modalidadsel = 'entrega';
+  selModalidad('entrega');
+  tiposel = 'inmediato';
+  selTipo('inmediato');
+  // Si había una edición en curso, cancelar y restaurar botón
+  pedidoEditandoId = null;
+  const btn = document.querySelector('.btn-submit');
+  if (btn) { btn.textContent = 'Guardar pedido →'; btn.style.background = ''; }
+}
+
+// ═══ BUSCADOR CARTA ═══
+function buscarProducto(q) {
+  const dropdown = document.getElementById('dropdown-productos');
+  if (!q || q.length < 2) { dropdown.classList.add('hidden'); return; }
+  const resultados = CARTA.filter(p => p.nombre.toLowerCase().includes(q.toLowerCase()) || p.cat.toLowerCase().includes(q.toLowerCase())).slice(0, 8);
+  if (resultados.length === 0) { dropdown.classList.add('hidden'); return; }
+  dropdown.innerHTML = resultados.map((p, i) => `
+    <div class="autocomplete-item" style="display:flex;align-items:center" onmousedown="agregarAlCarrito(${i + 1000})">
+      <div>
+        <div class="autocomplete-nombre">${p.nombre}</div>
+        <div class="autocomplete-detalle">${p.cat}</div>
+      </div>
+      <span class="autocomplete-item-precio">$${p.precio.toLocaleString('es-AR')}</span>
+    </div>`).join('');
+  // guardamos los resultados en un attr para recuperarlos
+  dropdown._resultados = resultados;
+  dropdown.classList.remove('hidden');
+}
+
+function agregarAlCarrito(idx) {
+  const dropdown = document.getElementById('dropdown-productos');
+  const resultados = dropdown._resultados || [];
+  const prod = resultados[idx - 1000];
+  if (!prod) return;
+  document.getElementById('f-busca-producto').value = '';
+  dropdown.classList.add('hidden');
+
+  if (prod.variantes) {
+    abrirSelectorVariante(prod);
+    return;
+  }
+
+  agregarItemCarrito(prod.nombre, prod.precio);
+}
+
+function agregarItemCarrito(nombreFinal, precio) {
+  // Siempre agregar como línea nueva separada — el usuario decide si quiere sumar con el contador
+  carrito.push({ nombre: nombreFinal, precio: precio, qty: 1 });
+  renderCarrito();
+}
+
+// ═══ SELECTOR DE VARIANTES ═══
+function abrirSelectorVariante(prod) {
+  const overlay = document.getElementById('modal-overlay');
+  const modal = overlay.querySelector('.modal');
+  modal.innerHTML = `
+    <h3>${prod.nombre}</h3>
+    <p>Elegí: ${prod.variantes.label}</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+      ${prod.variantes.opciones.map(op => `
+        <button class="btn-sm" style="width:100%;padding:10px;text-align:left;font-size:14px" onclick="confirmarVariante('${prod.nombre.replace(/'/g,"\\'")}', ${prod.precio}, '${op.replace(/'/g,"\\'")}')">${op}</button>
+      `).join('')}
+    </div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">Cancelar</button>
+    </div>
+  `;
+  overlay.classList.remove('hidden');
+}
+
+function confirmarVariante(nombreBase, precio, opcion) {
+  let nombreFinal;
+  if (nombreBase.includes('c/ guarnición')) {
+    // "Milanesa de ternera c/ guarnición" → "Milanesa de ternera c/ Puré"
+    nombreFinal = nombreBase.replace('c/ guarnición', `c/ ${opcion}`);
+  } else if (nombreBase.toLowerCase().includes(' o ') && nombreBase.toLowerCase().includes(opcion.toLowerCase().split(' ')[0])) {
+    // "Tortilla de papas o espinaca" + "Espinaca" → "Tortilla de espinaca"
+    // Tomar la parte antes del " o " y reemplazar el último sustantivo por la opción
+    const partes = nombreBase.split(/\s+o\s+/i);
+    // La base es todo lo que está antes de la última palabra del primer elemento
+    const palabrasBase = partes[0].trim().split(' ');
+    palabrasBase[palabrasBase.length - 1] = opcion.toLowerCase();
+    nombreFinal = palabrasBase.join(' ');
+    // Capitalizar primera letra
+    nombreFinal = nombreFinal.charAt(0).toUpperCase() + nombreFinal.slice(1);
+  } else {
+    nombreFinal = `${nombreBase} (${opcion})`;
+  }
+  agregarItemCarrito(nombreFinal, precio);
+  restaurarModal();
+  closeModal();
+}
+
+function restaurarModal() {
+  const overlay = document.getElementById('modal-overlay');
+  overlay.querySelector('.modal').innerHTML = `
+    <h3 id="modal-title">¿Confirmar?</h3>
+    <p id="modal-msg"></p>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="modal-confirm" id="modal-ok">Confirmar</button>
+    </div>
+  `;
+}
+
+function qtyCarrito(idx, d) {
+  carrito[idx].qty = Math.max(0, carrito[idx].qty + d);
+  if (carrito[idx].qty === 0) carrito.splice(idx, 1);
+  renderCarrito();
+}
+
+function renderCarrito() {
+  const cont  = document.getElementById('carrito');
+  const total = document.getElementById('carrito-total');
+
+  const subtotalMenus = turno === 'mediodia'
+    ? cantMenu.reduce((s, qty, i) => s + qty * MENUS_PRECIOS[i].precio, 0)
+    : 0;
+  const subtotalCarta = carrito.reduce((s, i) => s + i.precio * i.qty, 0);
+  const incluyeMenu = subtotalMenus > 0;
+
+  if (carrito.length === 0) {
+    cont.classList.add('hidden');
+  } else {
+    cont.innerHTML = carrito.map((i, idx) => `
+      <div class="carrito-item">
+        <div class="qty-ctrl">
+          <button class="qty-btn" style="width:20px;height:20px;font-size:13px" onclick="qtyCarrito(${idx},-1)">−</button>
+          <span class="qty-num" style="font-size:13px">${i.qty}</span>
+          <button class="qty-btn" style="width:20px;height:20px;font-size:13px" onclick="qtyCarrito(${idx},1)">+</button>
+        </div>
+        <span class="carrito-item-nombre">${i.nombre}</span>
+        <span class="carrito-item-precio">$${(i.precio * i.qty).toLocaleString('es-AR')}</span>
+      </div>`).join('');
+    cont.classList.remove('hidden');
+  }
+
+  const itemLibrePrecioRT = parseInt(document.getElementById('f-libre-precio')?.value || '0') || 0;
+
+  if (subtotalMenus === 0 && subtotalCarta === 0 && itemLibrePrecioRT === 0) {
+    total.classList.add('hidden');
+    return;
+  }
+
+  const envio = modalidadsel === 'retira' ? 0 : (incluyeMenu ? ENVIO_CON_MENU : ENVIO_SIN_MENU);
+  const subtotal = subtotalMenus + subtotalCarta + itemLibrePrecioRT;
+  const envioLabel = modalidadsel === 'retira' ? 'sin envío' : `+ envío $${envio.toLocaleString('es-AR')}`;
+  total.innerHTML = `
+    <div>
+      <div style="font-size:12px;color:var(--muted);font-weight:400">Subtotal: $${subtotal.toLocaleString('es-AR')} ${envioLabel}</div>
+      <div>Total del pedido</div>
+    </div>
+    <span>$${(subtotal + envio).toLocaleString('es-AR')}</span>`;
+  total.classList.remove('hidden');
+}
+
+function cerrarProductos() {
+  document.getElementById('dropdown-productos').classList.add('hidden');
+}
+
+// ═══ RENDER PEDIDOS ═══
+function horaOrden(p) {
+  // Para ordenar: usar horaEntrega si es programado, sino horaIngreso
+  const h = p.tipo === 'programado' ? p.horaEntrega : p.horaIngreso;
+  if (!h) return '99:99';
+  return h.slice(0,5);
+}
+
+function renderPedidos() {
+  const cont = document.getElementById('pedidos-lista');
+  const activos    = pedidos.filter(p => p.estado !== 'entregado');
+  const entregados = pedidos.filter(p => p.estado === 'entregado');
+
+  if (activos.length === 0 && entregados.length === 0) {
+    cont.innerHTML = '<div class="empty"><div class="ico">📋</div><p>Todavía no hay pedidos cargados.</p></div>';
+    updateStats(); return;
+  }
+
+  // Agrupar activos por zona, ordenados por horario ascendente dentro de cada zona
+  const porZona = {};
+  activos.forEach(p => {
+    if (!porZona[p.zona]) porZona[p.zona] = [];
+    porZona[p.zona].push(p);
+  });
+  Object.keys(porZona).forEach(z => {
+    porZona[z].sort((a, b) => horaOrden(a).localeCompare(horaOrden(b)));
+  });
+
+  let html = '';
+  ['A','B','C','D','RETIRO'].forEach(z => {
+    if (!porZona[z] || porZona[z].length === 0) return;
+    const zona = ZONAS[z];
+    html += `<div class="zona-section">
+      <div class="zona-header">
+        <div class="zona-dot" style="background:${zona.color}"></div>
+        <h3>${zona.label}</h3>
+        <span class="zona-count">${porZona[z].length} pedido${porZona[z].length > 1 ? 's' : ''}</span>
+      </div>`;
+    porZona[z].forEach(p => { html += renderCard(p, zona); });
+    html += '</div>';
+  });
+
+  if (entregados.length > 0) {
+    html += `<div class="zona-section">
+      <div class="zona-header">
+        <div class="zona-dot" style="background:#6ee7b7"></div>
+        <h3>Entregados hoy</h3>
+        <span class="zona-count">${entregados.length}</span>
+      </div>`;
+    entregados.forEach(p => { html += renderCard(p, ZONAS[p.zona] || ZONAS['RETIRO']); });
+    html += '</div>';
+  }
+
+  cont.innerHTML = html;
+  updateStats();
+}
+
+function renderCard(p, zona) {
+  const tagEstado = p.estado === 'pendiente'
+    ? `<span class="tag tag-inmediato">Pendiente</span>`
+    : p.estado === 'en-camino'
+    ? `<span class="tag tag-en-camino">En camino 🛵</span>`
+    : `<span class="tag tag-entregado">Entregado ✓</span>`;
+
+  const tagTipo = p.tipo === 'programado'
+    ? `<span class="tag tag-programado">⏰ ${p.horaEntrega}</span>`
+    : '';
+
+  const tagPago = p.metodoPago
+    ? `<span class="tag" style="background:#1a2a1a;color:#6ee7b7">${p.metodoPago}</span>`
+    : '';
+  const tagRepartidor = p.repartidor
+    ? `<span class="tag" style="background:#1a1a2a;color:#818cf8">🛵 ${p.repartidor}</span>`
+    : '';
+
+  let acciones = '';
+  if (p.estado === 'pendiente') {
+    if (p.modalidad === 'retira') {
+      acciones = `<button class="btn-sm" onclick="pedirPago(${p.id})">Entregado ✓</button>
+                  <button class="btn-sm" onclick="editarPedido(${p.id})">✏️ Editar</button>
+                  <button class="btn-sm danger" onclick="confirmarEliminar(${p.id})">✕</button>`;
+    } else {
+      acciones = `<button class="btn-sm" onclick="cambiarEstado(${p.id},'en-camino')">En camino</button>
+                  <button class="btn-sm" onclick="editarPedido(${p.id})">✏️ Editar</button>
+                  <button class="btn-sm danger" onclick="confirmarEliminar(${p.id})">✕</button>`;
+    }
+  } else if (p.estado === 'en-camino') {
+    acciones = `<button class="btn-sm" onclick="pedirPago(${p.id})">Entregado ✓</button>
+                <button class="btn-sm" onclick="editarPedido(${p.id})">✏️ Editar</button>`;
+  }
+
+  const btnImprimir = p.estado !== 'entregado'
+    ? `<button class="btn-sm" onclick="imprimirComanda(${p.id})" title="Imprimir comanda">🖨️ Comanda</button>`
+    : '';
+
+  return `<div class="pedido-card ${p.tipo === 'programado' ? 'programado' : ''} ${p.estado === 'en-camino' ? 'en-camino' : ''}">
+    <div class="pedido-zona-strip" style="background:${zona.color}"></div>
+    <div class="pedido-info">
+      <div class="pedido-top">
+        <span class="pedido-nombre">${p.nombre}</span>
+        <span class="pedido-tel">${p.tel}</span>
+        ${tagEstado}
+        ${tagTipo}
+      </div>
+      <div class="pedido-dir">${p.modalidad === 'retira' ? '🏠 <strong style="color:'+zona.color+'">RETIRA EN EL LOCAL</strong>' : `📍 ${p.dir} · <strong style="color:${zona.color}">${zona.label}</strong>`}</div>
+      <div class="pedido-items">${(p.items||'').split('||').map(i=>i.trim()).filter(Boolean).join('<br>')}</div>
+      <div class="pedido-footer">
+        <span class="pedido-hora">Ingresó: ${p.horaIngreso}</span>
+        ${p.estado !== 'entregado' ? `
+          <div style="display:flex;align-items:center;gap:4px">
+            <span style="font-size:12px;color:var(--muted)">$</span>
+            <input type="number" value="${p.total || ''}" placeholder="Total"
+              style="width:90px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;padding:3px 6px"
+              onchange="editarTotal(${p.id}, this.value)">
+          </div>` :
+          p.total ? `<span style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--accent)">$${p.total.toLocaleString('es-AR')}</span>` : ''
+        }
+        ${tagPago}
+        ${tagRepartidor}
+        ${btnImprimir}
+        ${p.obs ? `<span style="font-size:12px;color:var(--muted)">📝 ${p.obs}</span>` : ''}
+      </div>
+      <div class="pedido-acciones">${acciones}</div>
+    </div>
+  </div>`;
+}
+
+// ═══ ESTADOS ═══
+function editarTotal(id, valor) {
+  const p = pedidos.find(x => x.id === id);
+  if (!p) return;
+  const v = parseInt(valor);
+  if (isNaN(v) || v < 0) return;
+  p.total = v;
+  savePedido(p);
+  showToast('✅ Total actualizado', 'ok');
+}
+
+function cambiarEstado(id, nuevoEstado) {
+  const p = pedidos.find(x => x.id === id);
+  if (!p) return;
+  p.estado = nuevoEstado;
+  savePedido(p);
+  const msg = nuevoEstado === 'en-camino' ? `🛵 ${p.nombre} en camino` : `✅ ${p.nombre} entregado`;
+  showToast(msg, 'ok');
+}
+
+// ═══ MÉTODO DE PAGO ═══
+const METODOS_PAGO = ['Efectivo', 'Transferencia', 'Tarjeta', 'Pendiente de pago'];
+
+let REPARTIDORES = [
+  { id: 1, nombre: 'Repartidor 1' },
+  { id: 2, nombre: 'Repartidor 2' },
+];
+function pedirPago(id) {
+  const p = pedidos.find(x => x.id === id);
+  if (!p) return;
+  const overlay = document.getElementById('modal-overlay');
+  overlay.querySelector('.modal').innerHTML = `
+    <h3>Método de pago</h3>
+    <p style="color:var(--muted);margin-bottom:14px">${p.nombre} · ${p.total ? '$'+p.total.toLocaleString('es-AR') : 'sin total'}</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+      ${METODOS_PAGO.map(m => `
+        <button class="btn-sm" style="width:100%;padding:10px;text-align:left;font-size:14px" onclick="pedirRepartidor(${id},'${m}')">${m}</button>
+      `).join('')}
+    </div>
+    <div class="modal-btns"><button class="modal-cancel" onclick="closeModal()">Cancelar</button></div>
+  `;
+  overlay.classList.remove('hidden');
+}
+
+function pedirRepartidor(id, metodo) {
+  const p = pedidos.find(x => x.id === id);
+  if (!p) return;
+  // Si es retiro en local no hay repartidor
+  if (p.modalidad === 'retira') {
+    confirmarPago(id, metodo, null);
+    return;
+  }
+  const overlay = document.getElementById('modal-overlay');
+  overlay.querySelector('.modal').innerHTML = `
+    <h3>¿Qué repartidor entregó?</h3>
+    <p style="color:var(--muted);margin-bottom:14px">${p.nombre} · ${metodo}</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+      ${REPARTIDORES.map(r => `
+        <button class="btn-sm" style="width:100%;padding:10px;text-align:left;font-size:14px" onclick="confirmarPago(${id},'${metodo}','${r.nombre}')">🛵 ${r.nombre}</button>
+      `).join('')}
+      <button class="btn-sm" style="width:100%;padding:10px;text-align:left;font-size:14px;color:var(--muted)" onclick="confirmarPago(${id},'${metodo}',null)">Sin asignar</button>
+    </div>
+    <div class="modal-btns"><button class="modal-cancel" onclick="closeModal()">Cancelar</button></div>
+  `;
+  overlay.classList.remove('hidden');
+}
+
+function confirmarPago(id, metodo, repartidor) {
+  const p = pedidos.find(x => x.id === id);
+  if (!p) return;
+  p.estado = 'entregado';
+  p.metodoPago = metodo;
+  if (repartidor) p.repartidor = repartidor;
+  savePedido(p);
+  restaurarModal();
+  closeModal();
+  showToast(`✅ ${p.nombre} entregado · ${metodo}${repartidor ? ' · ' + repartidor : ''}`, 'ok');
+}
+
+// ═══ EDITAR PEDIDO ═══
+function editarPedido(id) {
+  const p = pedidos.find(x => x.id === id);
+  if (!p) return;
+  pedidoEditandoId = id;
+
+  // Ir a la pestaña nuevo pedido
+  showTab('nuevo');
+
+  // Cargar datos del cliente
+  document.getElementById('f-nombre').value = p.nombre || '';
+  document.getElementById('f-tel').value    = p.tel    || '';
+  document.getElementById('f-obs').value    = p.obs    || '';
+
+  // Modalidad y dirección/zona
+  selModalidad(p.modalidad || 'entrega');
+  if (p.modalidad !== 'retira') {
+    document.getElementById('f-dir').value = p.dir || '';
+    if (p.zona && p.zona !== 'RETIRO') selZona(p.zona);
+  }
+
+  // Tipo horario
+  selTipo(p.tipo || 'inmediato');
+  if (p.tipo === 'programado' && p.horaEntrega) {
+    document.getElementById('f-hora-entrega').value = p.horaEntrega;
+    actualizarHorario(p.horaEntrega);
+  }
+
+  // Turno
+  turno = p.turno || 'mediodia';
+  applyTurno();
+
+  // Resetear cantidades de menú y carrito
+  cantMenu = [0, 0, 0, 0];
+  carrito = [];
+
+  // Cargar ítems preservando precios originales
+  const itemsLibres = [];
+  let subtotalItemsConocidos = 0;
+
+  if (p.items) {
+    p.items.split('||').forEach(item => {
+      item = item.trim();
+      if (!item) return;
+
+      // Detectar si es menú
+      const menuMatch = MENUS_PRECIOS.findIndex(m =>
+        item.toLowerCase().includes(m.nombre.toLowerCase())
+      );
+      if (menuMatch >= 0) {
+        const qty = parseInt(item) || 1;
+        cantMenu[menuMatch] += qty;
+        subtotalItemsConocidos += qty * MENUS_PRECIOS[menuMatch].precio;
+        return;
+      }
+
+      // Detectar si es ítem de carta
+      const qtyMatch = item.match(/^(\d+)x\s+(.+)$/);
+      const qty    = qtyMatch ? parseInt(qtyMatch[1]) : 1;
+      const nombre = qtyMatch ? qtyMatch[2] : item;
+      const prod   = CARTA.find(c =>
+        nombre === c.nombre ||
+        nombre.toLowerCase().startsWith(c.nombre.toLowerCase().replace('c/ guarnición','').trim())
+      );
+
+      if (prod) {
+        carrito.push({ nombre, precio: prod.precio, qty });
+        subtotalItemsConocidos += prod.precio * qty;
+      } else {
+        // ítem libre o no encontrado en carta
+        itemsLibres.push(item);
+      }
+    });
+  }
+
+  // Cargar texto libre
+  if (document.getElementById('f-libre')) {
+    document.getElementById('f-libre').value = itemsLibres.join('\n');
+  }
+
+  // Calcular precio libre = total original - subtotal conocido - envío
+  const envioOriginal = p.modalidad === 'retira' ? 0
+    : (subtotalItemsConocidos > 0 && p.turno === 'mediodia' ? ENVIO_CON_MENU : ENVIO_SIN_MENU);
+  const precioLibre = Math.max(0, (p.total || 0) - subtotalItemsConocidos - envioOriginal);
+  if (document.getElementById('f-libre-precio')) {
+    document.getElementById('f-libre-precio').value = precioLibre > 0 ? precioLibre : '';
+  }
+
+  buildMenu();
+  renderCarrito();
+
+  // Cambiar el botón de guardar para que actualice en vez de crear
+  const btn = document.querySelector('.btn-submit');
+  btn.textContent = '💾 Guardar cambios →';
+  btn.style.background = '#3b82f6';
+
+  showToast('✏️ Editando pedido de ' + p.nombre, 'warn');
+}
+
+function guardarEdicion(id) {
+  // no se usa, la edición pasa por confirmarYGuardarPedido
+}
+
+// ═══ CERRAR TURNO ═══
+function cerrarTurno() {
+  const entregados = pedidos.filter(p => p.estado === 'entregado');
+  if (entregados.length === 0) { showToast('⚠️ No hay pedidos entregados aún', 'warn'); return; }
+
+  const delivery = entregados.filter(p => p.modalidad !== 'retira');
+  const local    = entregados.filter(p => p.modalidad === 'retira');
+
+  function resumenCaja(lista, titulo) {
+    const totales = {};
+    METODOS_PAGO.forEach(m => totales[m] = 0);
+    let suma = 0;
+    lista.forEach(p => {
+      const m = p.metodoPago || 'Sin registrar';
+      totales[m] = (totales[m] || 0) + (p.total || 0);
+      suma += (p.total || 0);
+    });
+    const filas = Object.entries(totales)
+      .filter(([,v]) => v > 0)
+      .map(([k,v]) => `<tr>
+        <td style="padding:5px 8px;color:var(--muted);font-size:12px">${k}</td>
+        <td style="padding:5px 8px;text-align:right;font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:12px">$${v.toLocaleString('es-AR')}</td>
+      </tr>`).join('');
+    return `
+      <div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <strong style="font-size:13px">${titulo}</strong>
+          <span style="font-size:12px;color:var(--muted)">${lista.length} pedido${lista.length !== 1 ? 's' : ''}</span>
+        </div>
+        ${filas ? `<table style="width:100%;border-collapse:collapse;border:1px solid var(--border);border-radius:6px;overflow:hidden;font-size:12px">
+          <tbody>${filas}</tbody>
+          <tfoot><tr style="border-top:1px solid var(--border);background:var(--surface2)">
+            <td style="padding:6px 8px;font-weight:700;font-size:13px">Total</td>
+            <td style="padding:6px 8px;text-align:right;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:13px">$${suma.toLocaleString('es-AR')}</td>
+          </tr></tfoot>
+        </table>` : `<div style="font-size:12px;color:var(--muted);padding:8px">Sin pedidos</div>`}
+      </div>`;
+  }
+
+  // Desglose por repartidor con métodos de pago
+  const porRepartidor = {};
+  delivery.forEach(p => {
+    const r = p.repartidor || 'Sin asignar';
+    if (!porRepartidor[r]) {
+      porRepartidor[r] = { pedidos: 0, total: 0, metodos: {} };
+      METODOS_PAGO.forEach(m => porRepartidor[r].metodos[m] = 0);
+    }
+    porRepartidor[r].pedidos++;
+    porRepartidor[r].total += p.total || 0;
+    const met = p.metodoPago || 'Sin registrar';
+    porRepartidor[r].metodos[met] = (porRepartidor[r].metodos[met] || 0) + (p.total || 0);
+  });
+
+  const filasRepartidor = Object.entries(porRepartidor).map(([r, d]) => {
+    const metodosDetalle = Object.entries(d.metodos)
+      .filter(([, v]) => v > 0)
+      .map(([m, v]) => `<div style="display:flex;justify-content:space-between;padding:3px 8px 3px 24px;font-size:11px;color:var(--muted)">
+        <span>${m}</span>
+        <span style="font-family:'JetBrains Mono',monospace;color:var(--text)">$${v.toLocaleString('es-AR')}</span>
+      </div>`).join('');
+    return `
+      <tr>
+        <td colspan="3" style="padding:6px 8px 2px;font-size:13px;font-weight:700;border-top:1px solid var(--border)">
+          🛵 ${r} <span style="font-weight:400;color:var(--muted);font-size:11px">(${d.pedidos} pedido${d.pedidos!==1?'s':''})</span>
+          <span style="float:right;font-family:'JetBrains Mono',monospace;color:var(--accent)">$${d.total.toLocaleString('es-AR')}</span>
+        </td>
+      </tr>
+      <tr><td colspan="3" style="padding:0 0 6px">${metodosDetalle}</td></tr>
+    `;
+  }).join('');
+
+  const totalGeneral = entregados.reduce((s,p) => s + (p.total||0), 0);
+
+  const overlay = document.getElementById('modal-overlay');
+  overlay.querySelector('.modal').innerHTML = `
+    <h3>🔒 Cierre de turno</h3>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:14px">${entregados.length} pedidos entregados en total</p>
+    ${resumenCaja(delivery, '🛵 Delivery')}
+    ${filasRepartidor ? `
+      <div style="margin-bottom:14px">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px">Por repartidor</div>
+        <table style="width:100%;border-collapse:collapse;border:1px solid var(--border);border-radius:6px;overflow:hidden;font-size:12px;background:var(--surface2)">
+          <tbody>${filasRepartidor}</tbody>
+        </table>
+      </div>` : ''}
+    ${resumenCaja(local, '🏠 Retiro en local')}
+    <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <strong>TOTAL GENERAL</strong>
+      <strong style="font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:16px">$${totalGeneral.toLocaleString('es-AR')}</strong>
+    </div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal();restaurarModal()">Cerrar</button>
+      <button class="modal-confirm" style="background:var(--zona-d)" onclick="confirmarCierreTurno()">Cerrar turno definitivo</button>
+    </div>
+  `;
+  overlay.classList.remove('hidden');
+}
+
+async function confirmarCierreTurno() {
+  // Armar resumen del cierre
+  const entregados = pedidos.filter(p => p.estado === 'entregado');
+  const delivery   = entregados.filter(p => p.modalidad !== 'retira');
+  const local      = entregados.filter(p => p.modalidad === 'retira');
+
+  const resumenMetodos = {};
+  METODOS_PAGO.forEach(m => resumenMetodos[m] = 0);
+  entregados.forEach(p => {
+    const m = p.metodoPago || 'Sin registrar';
+    resumenMetodos[m] = (resumenMetodos[m] || 0) + (p.total || 0);
+  });
+
+  const resumenRepartidores = {};
+  delivery.forEach(p => {
+    const r = p.repartidor || 'Sin asignar';
+    if (!resumenRepartidores[r]) {
+      resumenRepartidores[r] = { pedidos: 0, total: 0, metodos: {} };
+      METODOS_PAGO.forEach(m => resumenRepartidores[r].metodos[m] = 0);
+    }
+    resumenRepartidores[r].pedidos++;
+    resumenRepartidores[r].total += p.total || 0;
+    const met = p.metodoPago || 'Sin registrar';
+    resumenRepartidores[r].metodos[met] = (resumenRepartidores[r].metodos[met] || 0) + (p.total || 0);
+  });
+
+  const now = new Date();
+  const cierre = {
+    id: Date.now(),
+    fecha: now.toLocaleDateString('es-AR'),
+    hora: now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }),
+    turno,
+    totalPedidos: entregados.length,
+    totalDelivery: delivery.length,
+    totalLocal: local.length,
+    totalGeneral: entregados.reduce((s, p) => s + (p.total || 0), 0),
+    totalDeliveryMonto: delivery.reduce((s, p) => s + (p.total || 0), 0),
+    totalLocalMonto: local.reduce((s, p) => s + (p.total || 0), 0),
+    metodos: resumenMetodos,
+    repartidores: resumenRepartidores,
+    pedidos: entregados.map(p => ({
+      nombre: p.nombre,
+      dir: p.dir,
+      zona: p.zona,
+      modalidad: p.modalidad,
+      items: p.items,
+      total: p.total || 0,
+      metodoPago: p.metodoPago || '',
+      repartidor: p.repartidor || '',
+    })),
+  };
+
+  // Guardar cierre en Firebase
+  await db.collection('cierres').doc(String(cierre.id)).set(cierre);
+
+  // Borrar pedidos y salidas
+  const batch = db.batch();
+  const pSnap = await db.collection('pedidos').get();
+  const sSnap = await db.collection('salidas').get();
+  pSnap.forEach(d => batch.delete(d.ref));
+  sSnap.forEach(d => batch.delete(d.ref));
+  await batch.commit();
+
+  restaurarModal();
+  closeModal();
+  showToast('✅ Turno cerrado y guardado', 'ok');
+}
+
+function confirmarEliminar(id) {
+  const p = pedidos.find(x => x.id === id);
+  openModal('Eliminar pedido', `¿Eliminar el pedido de ${p.nombre}?`, () => {
+    deletePedido(id);
+    showToast('Pedido eliminado', 'warn');
+  });
+}
+
+// ═══ SALIDAS ═══
+function checkSugerencia() {
+  const pendientes = pedidos.filter(p => p.estado === 'pendiente' && p.modalidad !== 'retira');
+  const cont = document.getElementById('sugerencia-container');
+  if (!cont) return;
+
+  // Buscar grupo óptimo de 2-3 pedidos por zona
+  const porZona = {};
+  pendientes.forEach(p => {
+    if (!porZona[p.zona]) porZona[p.zona] = [];
+    porZona[p.zona].push(p);
+  });
+
+  // priorizar programados que vencen pronto
+  const ahora = new Date();
+  const conUrgencia = pendientes.filter(p => {
+    if (p.tipo !== 'programado') return false;
+    const [h, m] = p.horaEntrega.split(':').map(Number);
+    const entrega = new Date(); entrega.setHours(h, m, 0);
+    const diff = (entrega - ahora) / 60000;
+    return diff <= 25;
+  });
+
+  if (conUrgencia.length > 0) {
+    const nombres = conUrgencia.map(p => p.nombre).join(', ');
+    cont.innerHTML = `<div class="sugerencia-banner">
+      <span class="ico">⚠️</span>
+      <p><strong>¡Pedido programado urgente!</strong><br>${nombres} ${conUrgencia.length > 1 ? 'tienen' : 'tiene'} hora comprometida próxima.</p>
+      <button class="btn-armar" onclick="armarSalida('urgente')">Armar salida</button>
+    </div>`;
+    return;
+  }
+
+  if (pendientes.length >= 2) {
+    // buscar zona con más pedidos
+    let mejorZona = null, max = 0;
+    Object.keys(porZona).forEach(z => { if (porZona[z].length > max) { max = porZona[z].length; mejorZona = z; } });
+
+    // si hay zonas adyacentes con pedidos, sugerir combinación
+    let grupo = [];
+    const adyacentes = { A: ['B','D'], B: ['A','C'], C: ['B','D'], D: ['A','C'] };
+    if (max >= 2) {
+      grupo = porZona[mejorZona].slice(0, 3);
+    } else {
+      // combinar zonas compatibles
+      grupo = [porZona[mejorZona][0]];
+      const ady = adyacentes[mejorZona];
+      for (const z of ady) {
+        if (porZona[z] && grupo.length < 3) grupo.push(porZona[z][0]);
+      }
+    }
+
+    if (grupo.length >= 2) {
+      const zonasGrupo = [...new Set(grupo.map(p => ZONAS[p.zona].label))].join(' + ');
+      cont.innerHTML = `<div class="sugerencia-banner">
+        <span class="ico">🛵</span>
+        <p>Hay <strong>${grupo.length} pedidos</strong> listos para salir juntos.<br><span style="color:var(--muted)">Zonas: ${zonasGrupo}</span></p>
+        <button class="btn-armar" onclick="armarSalidaSugerida(${JSON.stringify(grupo.map(p=>p.id))})">Armar salida</button>
+      </div>`;
+      return;
+    }
+  }
+
+  cont.innerHTML = '';
+}
+
+function armarSalidaSugerida(ids) {
+  const grupo = ids.map(id => pedidos.find(p => p.id === id)).filter(Boolean);
+  grupo.sort((a, b) => {
+    if (a.tipo === 'programado' && b.tipo !== 'programado') return -1;
+    if (b.tipo === 'programado' && a.tipo !== 'programado') return 1;
+    return a.zona.localeCompare(b.zona);
+  });
+  const now = new Date();
+  const salida = {
+    id: Date.now(),
+    num: salidas.length + 1,
+    hora: now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }),
+    paradas: grupo,
+    estado: 'en-curso',
+  };
+  grupo.forEach(p => {
+    const orig = pedidos.find(x => x.id === p.id);
+    if (orig) { orig.estado = 'en-camino'; savePedido(orig); }
+  });
+  saveSalida(salida);
+  showTab('salidas');
+  showToast('🛵 Salida #' + salida.num + ' armada', 'ok');
+}
+
+function armarSalida(tipo) {
+  const pendientes = pedidos.filter(p => p.estado === 'pendiente' && p.modalidad !== 'retira');
+  armarSalidaSugerida(pendientes.slice(0, 3).map(p => p.id));
+}
+
+function renderSalidas() {
+  checkSugerencia();
+  const cont = document.getElementById('salidas-lista');
+  if (salidas.length === 0) {
+    cont.innerHTML = '<div class="empty"><div class="ico">🛵</div><p>Cuando haya pedidos listos, acá aparecen las salidas armadas.</p></div>';
+    return;
+  }
+  cont.innerHTML = [...salidas].reverse().map(s => {
+    const paradasHtml = s.paradas.map((p, i) => `
+      <li class="salida-parada">
+        <div class="parada-num">${i + 1}</div>
+        <div class="parada-info">
+          <div class="parada-nombre">${p.nombre} ${p.tipo === 'programado' ? `<span class="tag tag-programado" style="font-size:10px">⏰ ${p.horaEntrega}</span>` : ''}</div>
+          <div class="parada-dir">📍 ${p.dir} · <span style="color:${ZONAS[p.zona].color}">${ZONAS[p.zona].label}</span></div>
+          <div class="parada-items">${(p.items||'').split('||').map(i=>i.trim()).filter(Boolean).join(' · ')}</div>
+          ${p.obs ? `<div style="font-size:11px;color:var(--muted);margin-top:2px">📝 ${p.obs}</div>` : ''}
+        </div>
+      </li>`).join('');
+
+    const btnFin = s.estado === 'en-curso'
+      ? `<button class="btn-salida" onclick="finalizarSalida(${s.id})">✓ Marcar todos como entregados</button>`
+      : `<div style="text-align:center;font-size:13px;color:var(--muted);padding:6px">Salida finalizada</div>`;
+
+    return `<div class="salida-card">
+      <div class="salida-header">
+        <span class="salida-num">Salida #${s.num}</span>
+        <span class="salida-hora">Salió: ${s.hora}</span>
+      </div>
+      <ul class="salida-paradas">${paradasHtml}</ul>
+      ${btnFin}
+    </div>`;
+  }).join('');
+}
+
+function finalizarSalida(id) {
+  const salida = salidas.find(s => s.id === id);
+  if (!salida) return;
+  salida.estado = 'finalizada';
+  salida.paradas.forEach(sp => {
+    const p = pedidos.find(x => x.id === sp.id);
+    if (p) { p.estado = 'entregado'; savePedido(p); }
+  });
+  saveSalida(salida);
+  showToast('✅ Salida #' + salida.num + ' finalizada', 'ok');
+}
+
+// ═══ STATS & BADGES ═══
+function updateStats() {
+  document.getElementById('stat-pendientes').textContent = pedidos.filter(p => p.estado === 'pendiente').length;
+  document.getElementById('stat-camino').textContent     = pedidos.filter(p => p.estado === 'en-camino').length;
+  document.getElementById('stat-entregados').textContent = pedidos.filter(p => p.estado === 'entregado').length;
+  document.getElementById('stat-total').textContent      = pedidos.length;
+
+  // Contador de menús
+  const contMenus = {};
+  MENUS_PRECIOS.forEach(m => contMenus[m.nombre] = 0);
+  pedidos.filter(p => p.turno === 'mediodia').forEach(p => {
+    p.items.split('||').forEach(item => {
+      MENUS_PRECIOS.forEach((m, i) => {
+        const re = new RegExp(`^(\\d+)x\\s+${m.nombre.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}`, 'i');
+        const match = item.match(re);
+        if (match) contMenus[m.nombre] += parseInt(match[1]);
+      });
+    });
+  });
+
+  const hayMenus = Object.values(contMenus).some(v => v > 0);
+  const contEl = document.getElementById('contador-menus');
+  if (contEl) {
+    contEl.classList.toggle('hidden', !hayMenus);
+    const det = document.getElementById('contador-menus-detalle');
+    if (det) det.innerHTML = MENUS_PRECIOS.map(m => `
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;color:var(--muted)">${m.nombre}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--accent)">${contMenus[m.nombre]}</span>
+      </div>`).join('');
+  }
+}
+function updateBadges() {
+  document.getElementById('badge-pendientes').textContent = pedidos.filter(p => p.estado !== 'entregado').length;
+  document.getElementById('badge-salidas').textContent    = salidas.filter(s => s.estado === 'en-curso').length;
+  updateStats();
+}
+updateBadges();
+
+// ═══ PERSIST ═══
+async function savePedido(p) {
+  // Firebase no acepta undefined — limpiar campos antes de guardar
+  const clean = Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined));
+  await db.collection('pedidos').doc(String(clean.id)).set(clean);
+}
+async function deletePedido(id) { await db.collection('pedidos').doc(String(id)).delete(); }
+async function saveSalida(s)    { await db.collection('salidas').doc(String(s.id)).set(s); }
+
+async function savePedidos() {
+  const batch = db.batch();
+  pedidos.forEach(p => batch.set(db.collection('pedidos').doc(String(p.id)), p));
+  await batch.commit();
+}
+async function saveSalidas() {
+  const batch = db.batch();
+  salidas.forEach(s => batch.set(db.collection('salidas').doc(String(s.id)), s));
+  await batch.commit();
+}
+function saveClientes() {
+  localStorage.setItem('roti_clientes', JSON.stringify(clientes));
+  db.collection('config').doc('clientes').set({ lista: clientes });
+}
+
+// Cargar clientes desde Firebase al iniciar
+db.collection('config').doc('clientes').get().then(doc => {
+  if (doc.exists && doc.data().lista) {
+    clientes = doc.data().lista;
+  }
+});
+
+// ═══ CLIENTES AUTOCOMPLETE ═══
+function guardarCliente(pedido) {
+  const existe = clientes.find(c => c.nombre.toLowerCase() === pedido.nombre.toLowerCase());
+  if (existe) {
+    // Solo actualizar teléfono
+    // NO sobreescribir dirección ni zona — se preservan los datos originales del cliente
+    if (pedido.tel) existe.tel = pedido.tel;
+  } else {
+    // Cliente nuevo: guardar solo si tiene dirección real (no retiro)
+    const dir  = pedido.modalidad === 'retira' ? '' : (pedido.dir || '');
+    const zona = pedido.modalidad === 'retira' ? '' : (pedido.zona || '');
+    clientes.push({ nombre: pedido.nombre, tel: pedido.tel || '', dir, zona });
+    clientes.sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }
+  saveClientes();
+}
+
+function buscarCliente(q) {
+  const dropdown = document.getElementById('sugerencias-clientes');
+  if (!q || q.length < 2) { dropdown.classList.add('hidden'); return; }
+  const resultados = clientes.filter(c => c.nombre.toLowerCase().includes(q.toLowerCase())).slice(0, 6);
+  if (resultados.length === 0) { dropdown.classList.add('hidden'); return; }
+  dropdown.innerHTML = resultados.map(c => `
+    <div class="autocomplete-item" onmousedown="seleccionarCliente(${JSON.stringify(c).replace(/"/g,'&quot;')})">
+      <div class="autocomplete-nombre">${c.nombre}</div>
+      <div class="autocomplete-detalle">📍 ${c.dir} · <span style="color:${ZONAS[c.zona]?.color}">${ZONAS[c.zona]?.label || ''}</span>${c.tel ? ' · ' + c.tel : ''}</div>
+    </div>`).join('');
+  dropdown.classList.remove('hidden');
+}
+
+function seleccionarCliente(c) {
+  document.getElementById('f-nombre').value = c.nombre;
+  document.getElementById('f-tel').value    = c.tel || '';
+  // Solo cargar dirección y zona si estamos en modo delivery
+  if (modalidadsel !== 'retira') {
+    document.getElementById('f-dir').value = c.dir || '';
+    if (c.zona && c.zona !== 'RETIRO') selZona(c.zona);
+  }
+  cerrarSugerencias();
+}
+
+function cerrarSugerencias() {
+  document.getElementById('sugerencias-clientes').classList.add('hidden');
+}
+
+// ═══ MODAL ═══
+function openModal(title, msg, cb) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-msg').textContent = msg;
+  document.getElementById('modal-overlay').classList.remove('hidden');
+  document.getElementById('modal-ok').onclick = () => { closeModal(); cb(); };
+}
+function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+
+// ═══ TOAST ═══
+function showToast(msg, type = 'ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  setTimeout(() => { t.classList.remove('show'); }, 3000);
+}
+
+// ═══ IMPRIMIR COMANDA ═══
+function imprimirComanda(id) {
+  const p = pedidos.find(x => x.id === id);
+  if (!p) return;
+  const num = String(pedidos.indexOf(p) + 1).padStart(3, '0');
+
+  // Armar líneas de ítems — separadas por || (preserva orden y líneas individuales)
+  const itemLines = (p.items || '').split('||').map(line => {
+    line = line.trim();
+    // Si la línea tiene formato "Nx Menú Y - descripción", mostrar solo "Nx descripción"
+    const m = line.match(/^(\d+x)\s+Menú\s+\d+\s*-\s*(.+)$/i);
+    return m ? `${m[1]} ${m[2]}` : line;
+  }).filter(l => l !== '');
+  const MIN_LINES = 6;
+  while (itemLines.length < MIN_LINES) itemLines.push('');
+
+  const lineasHtml = itemLines.map(line =>
+    `<div class="c-renglon">${line}</div>`
+  ).join('');
+
+  const entregaLine = ''; // ya figura abajo en "Hora entrega"
+
+  const obsLine = p.obs
+    ? `<div class="c-renglon" style="font-style:italic">Obs: ${p.obs}</div>`
+    : '';
+
+  const importe = p.total ? `$${p.total.toLocaleString('es-AR')}` : '';
+
+  const html = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<style>
+  @page { margin: 2mm 3mm; size: 80mm auto; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: #000;
+    width: 74mm;
+    padding: 3mm 0;
+  }
+  .c-borde {
+    border: 1.5px dashed #000;
+    padding: 5mm 4mm 4mm 4mm;
+  }
+  .c-ingreso {
+    font-size: 11px;
+    text-align: right;
+    margin-bottom: 5px;
+    color: #333;
+  }
+  .c-campo {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-bottom: 5px;
+  }
+  .c-label {
+    font-size: 15.6px;
+    font-weight: bold;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .c-linea {
+    flex: 1;
+    border-bottom: 1px solid #000;
+    min-width: 20px;
+    line-height: 1.4;
+    font-size: 15.6px;
+    font-weight: bold;
+    padding-bottom: 1px;
+  }
+  .c-separador {
+    border: none;
+    border-top: 1px dashed #000;
+    margin: 5px 0;
+  }
+  .c-renglon {
+    border-bottom: 1px dotted #aaa;
+    min-height: 20px;
+    font-size: 15.6px;
+    font-weight: bold;
+    padding: 1px 0 2px 0;
+    line-height: 1.4;
+  }
+  .c-footer-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 6px;
+    gap: 8px;
+  }
+  .c-footer-hora {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    flex: 1;
+  }
+  .c-num {
+    font-size: 20px;
+    font-weight: bold;
+    white-space: nowrap;
+    letter-spacing: 1px;
+  }
+  .c-importe-row {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-top: 5px;
+  }
+  .c-label-sm {
+    font-size: 15.6px;
+    font-weight: bold;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .c-linea-sm {
+    flex: 1;
+    border-bottom: 1px solid #000;
+    min-width: 20px;
+    line-height: 1.4;
+    font-size: 15.6px;
+    font-weight: bold;
+    padding-bottom: 1px;
+  }
+</style>
+</head><body>
+<div class="c-borde">
+
+  <div class="c-ingreso">Ingreso: ${p.horaIngreso} · ${new Date().toLocaleDateString('es-AR')}</div>
+
+  <div class="c-campo">
+    <span class="c-label">Cliente:</span>
+    <span class="c-linea">${p.nombre}${p.tel ? '  ·  ' + p.tel : ''}</span>
+  </div>
+
+  <div class="c-campo">
+    <span class="c-label">Dirección:</span>
+    <span class="c-linea" style="${p.modalidad === 'retira' ? 'font-weight:bold;text-transform:uppercase' : ''}">${p.modalidad === 'retira' ? 'RETIRA' : p.dir}</span>
+  </div>
+
+  ${p.modalidad === 'retira'
+    ? `<div style="font-size:15.6px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:2px;margin-bottom:5px;text-transform:uppercase;letter-spacing:1px">Retira en local</div>`
+    : `<div class="c-campo">
+    <span class="c-label">Zona:</span>
+    <span class="c-linea">${ZONAS[p.zona] ? ZONAS[p.zona].label : ''}</span>
+  </div>`}
+
+  <hr class="c-separador">
+
+  ${entregaLine}
+  ${lineasHtml}
+  ${obsLine}
+
+  <hr class="c-separador">
+
+  <div class="c-footer-row">
+    <div class="c-footer-hora">
+      <span class="c-label-sm">Hora entrega:</span>
+      <span class="c-linea-sm">${p.tipo === 'programado' ? p.horaEntrega : ''}</span>
+    </div>
+    <span class="c-num">N° ${num}</span>
+  </div>
+
+  <div class="c-importe-row">
+    <span class="c-label-sm">Importe $:</span>
+    <span class="c-linea-sm">${importe}</span>
+  </div>
+
+</div>
+</body></html>`;
+
+  const win = window.open('', '_blank', 'width=320,height=600');
+  if (!win) { showToast('⚠️ Permitir ventanas emergentes en Chrome para imprimir', 'warn'); return; }
+  win.document.write(html);
+  win.document.close();
+  win.onload = () => { win.focus(); win.print(); win.onafterprint = () => win.close(); };
+}
+
+// ═══ FIREBASE INIT ═══
+Promise.all([
+  db.collection('config').doc('ajustes').get(),
+  db.collection('config').doc('carta').get(),
+  db.collection('config').doc('clientes').get(),
+  db.collection('config').doc('combos').get(),
+  db.collection('config').doc('repartidores').get(),
+]).then(([ajustesDoc, cartaDoc, clientesDoc, combosDoc, repartidoresDoc]) => {
+
+  // Cargar menús y envíos
+  if (ajustesDoc.exists) {
+    const d = ajustesDoc.data();
+    if (d.menus && d.menus.length) MENUS_PRECIOS.splice(0, MENUS_PRECIOS.length, ...d.menus);
+    if (d.envioMenu  != null) ENVIO_CON_MENU = d.envioMenu;
+    if (d.envioCarta != null) ENVIO_SIN_MENU = d.envioCarta;
+  }
+
+  // Cargar carta personalizada
+  if (cartaDoc.exists && cartaDoc.data().productos) {
+    cartaDoc.data().productos.forEach(saved => {
+      const existing = CARTA.find(p => p.nombre === saved.nombre);
+      if (existing) { existing.precio = saved.precio; existing.cat = saved.cat; }
+      else CARTA.push({ cat: saved.cat, nombre: saved.nombre, precio: saved.precio });
+    });
+  }
+
+  // Cargar clientes
+  if (clientesDoc.exists && clientesDoc.data().lista) {
+    clientes = clientesDoc.data().lista;
+  }
+
+  // Cargar combos
+  if (combosDoc.exists && combosDoc.data().lista) {
+    COMBOS = combosDoc.data().lista;
+  }
+
+  // Cargar repartidores
+  if (repartidoresDoc.exists && repartidoresDoc.data().lista) {
+    REPARTIDORES = repartidoresDoc.data().lista;
+  }
+
+  // Inicializar UI con la config ya cargada
+  buildMenu();
+  buildCombosForm();
+  applyTurno();
+  updateBadges();
+  checkSugerencia();
+
+  // Escuchar config en tiempo real (para actualizaciones desde cualquier dispositivo)
+  db.collection('config').doc('ajustes').onSnapshot(doc => {
+    if (doc.exists) {
+      const d = doc.data();
+      if (d.menus && d.menus.length) MENUS_PRECIOS.splice(0, MENUS_PRECIOS.length, ...d.menus);
+      if (d.envioMenu  != null) ENVIO_CON_MENU = d.envioMenu;
+      if (d.envioCarta != null) ENVIO_SIN_MENU = d.envioCarta;
+      buildMenu();
+    }
+  });
+
+  // Escuchar pedidos en tiempo real
+  db.collection('pedidos').onSnapshot(snap => {
+    pedidos = snap.docs.map(d => d.data());
+    pedidos.sort((a,b) => a.id - b.id);
+    updateBadges();
+    if (document.getElementById('panel-pedidos').classList.contains('active')) renderPedidos();
+    if (document.getElementById('panel-salidas').classList.contains('active')) renderSalidas();
+    checkSugerencia();
+  });
+
+  // Escuchar salidas en tiempo real
+  db.collection('salidas').onSnapshot(snap => {
+    salidas = snap.docs.map(d => d.data());
+    salidas.sort((a,b) => a.id - b.id);
+    updateBadges();
+    if (document.getElementById('panel-salidas').classList.contains('active')) renderSalidas();
+  });
+
+}).catch(err => {
+  console.error('Error cargando config:', err);
+  // Si falla Firebase, inicializar con valores por defecto igual
+  buildMenu();
+  applyTurno();
+  updateBadges();
+});
+
+</script>
+</body>
+</html>
